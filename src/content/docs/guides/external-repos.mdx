@@ -1,0 +1,89 @@
+---
+title: External Repositories
+description: Modularize packages, health scripts, and custom commands into separate Git repositories or local folders.
+---
+
+import { Tabs, TabItem, FileTree } from '@astrojs/starlight/components';
+import Mermaid from '../../../components/Mermaid.astro';
+
+External repositories let you share or split `packages/`, `health/`, and `commands/` outside your main dotfiles repository, with fine-grained `exclude`/`include` filtering and reproducible Git commits tracked in `external-lock.yaml`.
+
+## Repository Layout
+
+An external repository must contain a valid `external.yaml` manifest at its root and any combination of optional `commands/`, `packages/`, and `health/` folders:
+
+<FileTree>
+- my_external_repo/
+  - **external.yaml** # required: name (^[a-zA-Z_-]+$) and description
+  - commands/ # optional custom CLI commands
+  - packages/ # optional custom PKGBUILDs
+  - health/ # optional health scripts
+</FileTree>
+
+```yaml
+# external.yaml
+name: alan_external
+description: Shared packages, health scripts, and helper commands
+```
+
+## Declaring External Repos in `config.yaml`
+
+<Tabs>
+  <TabItem label="Git Repositories">
+    Supports full URLs, `git@github.com:...`, and GitHub `user/repo` shorthands:
+    ```yaml
+    external:
+      - AlanJs26/alan_external:
+          exclude:
+            package:
+              - some_package
+            health:
+              - some_health
+            command:
+              - custom_command          # excludes custom_command and all subcommands
+              - another_command.subcmd  # excludes only this subcommand
+      - http://www.github.com/AnotherUser/some_name:
+          revision: 1ffd284abf276f9fc4c18a60165dbad617d44135
+          exclude:
+            packages: all
+          include:
+            packages:
+              - package1                # include always runs after exclude
+      - AlanJs26/other_external:
+          revision: feature/branch
+    ```
+  </TabItem>
+  <TabItem label="Local Folders">
+    Point directly to local paths on your workstation (`~/...`, `/...`, `./...`):
+    ```yaml
+    external:
+      - ~/Documents/local_external
+      - /opt/shared_dots_external
+    ```
+    Local folders are **never** written to `external-lock.yaml` and are skipped during `dots external update`. If a shared config points to a local path that does not exist on another machine, normal commands silently skip it without failing—only `dots external list` emits a yellow warning.
+  </TabItem>
+</Tabs>
+
+## Filter Evaluation Order (`exclude` → `include`)
+
+<Mermaid
+  chart={`flowchart LR
+    All["All items in repo\n(included by default)"] --> Ex["Apply exclude\n(all / exact / cmd prefix)"]
+    Ex --> Inc["Apply include\n(always runs after exclude)"]
+    Inc --> Merge["Merge into CLI\n(local > external order)"]`}
+  caption="How exclude and include filters evaluate per category"
+/>
+
+- **Name precedence:** Local files in `~/.config/archdots/{packages,health,commands}` take precedence over external repos; earlier entries in `external:` take precedence over later ones.
+- **Disambiguating collisions:** Reference packages explicitly with `repo_name/package_name` or `custom:repo_name/package_name`.
+- **Orphan folders:** Any directory inside `~/.config/archdots/external/` not declared in `config.yaml` is completely ignored.
+
+## Managing External Repos
+
+```sh
+dots external add AlanJs26/dots_packages [--revision main]
+dots external list
+dots external info alan_external
+dots external update [name...]
+dots external remove alan_external
+```

@@ -1,0 +1,63 @@
+---
+title: Health Scripts
+description: Idempotent post-install configuration scripts with managed/registry status and package dependencies.
+---
+
+import { Badge, Steps } from '@astrojs/starlight/components';
+
+**Health scripts** are `PKGBUILD`-like scripts stored in `~/.config/archdots/health/` designed for **system configuration tasks** rather than software installation—such as configuring `rustup default stable`, enabling systemd user services, setting git delta config, or linking root configs.
+
+## Managed vs. Registry
+
+Like custom packages, health scripts distinguish between what exists on disk and what you want applied on this machine:
+- <Badge text="managed" variant="success" />: Listed under `health:` in `config.yaml`. Synced automatically by `dots sync health` (and `dots sync`).
+- <Badge text="registry" variant="default" />: Present in `~/.config/archdots/health/` or an external repo, but not listed under `health:` in `config.yaml`. You can still run them manually via `dots health install <name>`.
+
+## Depending on a Health Script (`health:<name>`)
+
+Packages can depend directly on a health script using the `health:` prefix. `archdots` resolves `custom:` and `health:` together in topological order:
+
+<Steps>
+  1. Create a managed health script for `rustup`:
+     ```sh
+     dots health new rustup-setup "Set default rustup toolchain" -y \
+        --depends pacman:rustup --managed --no-edit
+     ```
+     Inside `~/.config/archdots/health/rustup-setup/PKGBUILD`:
+     ```bash
+     description='Set default rustup toolchain'
+     url=''
+     archlinux_depends=('pacman:rustup')
+     ubuntu_depends=('apt:rustup')
+     depends=()
+     source=()
+     platform='linux'
+
+     install() {
+         rustup default stable
+     }
+
+     uninstall() {
+         rustup toolchain remove stable
+     }
+
+     check() {
+         rustup show active-toolchain >/dev/null 2>&1
+     }
+     ```
+  2. Reference `health:rustup-setup` in a custom package (e.g., `typst`):
+     ```bash
+     depends=('health:rustup-setup')
+     ```
+  3. Installing `typst` automatically installs the native `rustup` package, runs `health:rustup-setup`, refreshes `PATH`, and then builds `typst`.
+</Steps>
+
+## Common Commands
+
+```sh
+dots health list                 # List scripts with (managed) / (registry) tags
+dots health check                # Check configured vs. unconfigured status
+dots health install <name>       # Configure specific health script(s)
+dots health uninstall <name>     # Unconfigure specific health script(s)
+dots sync health                 # Configure all managed health scripts
+```

@@ -1,0 +1,21 @@
+---
+title: Introduction
+description: What archdots is and how its four layers work together across machines.
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import ArchitectureDiagram from '../../../components/ArchitectureDiagram.astro';
+
+**archdots** (invoked via `dots`) is a declarative workstation manager that keeps your **dotfiles**, **system packages**, **custom software builds**, and **idempotent setup scripts** synchronized across **Linux** distributions and **Windows**.
+
+## Architecture Overview
+
+<ArchitectureDiagram />
+
+## Key Design Principles
+
+- **Zero-dependency bootstrap:** Fresh machines only need `curl`/`wget` (Linux) or PowerShell (Windows); [uv](https://docs.astral.sh/uv/) handles Python and environment isolation automatically.
+- **Platform-aware by default:** Configurations, dependencies, and scripts adapt dynamically to `archlinux`, `ubuntu`, `debian`, `fedora`, `windows`, and active window managers (`hyprland`, `bspwm`).
+- **Modular & shareable:** Split reusable packages, health scripts, and custom CLI subcommands into external Git repositories.
+
+External resources: [chezmoi](https://www.chezmoi.io/)

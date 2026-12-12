@@ -1,0 +1,99 @@
+---
+title: Custom CLI Commands
+description: Extend the dots CLI dynamically by dropping Python or shell scripts into ~/.config/archdots/commands/.
+---
+
+import { Tabs, TabItem, FileTree } from '@astrojs/starlight/components';
+import Mermaid from '../../../components/Mermaid.astro';
+
+Every `.py` script (or any executable, usually `.sh`) placed in `~/.config/archdots/commands/`—or inside an external repository's `commands/` folder—becomes a `dots` subcommand automatically.
+
+## Folder-to-CLI Mapping
+
+<FileTree>
+- ~/.config/archdots/commands/
+  - backup.py # -> dots backup
+  - docker/
+    - docker.py # -> optional metadata for the "docker" group
+    - clean.py # -> dots docker clean
+    - prune.py # -> dots docker prune
+  - \_internal_helper.py # -> hidden from --help (starts with '_')
+</FileTree>
+
+- **Empty folders** are omitted from the command tree.
+- **Precedence on name collision:** 
+
+<Mermaid
+  chart={`
+  %%{ init: {"themeVariables": { "wrap": "false" },
+             "flowchart": { "curve": "linear",
+                            "markdownAutoWrap":"false",
+                            "wrappingWidth": "600" }
+            }
+  }%%
+  flowchart LR
+    Builtin["Built-in commands"] --> User["User commands\n(~/.config/archdots/commands)"]
+    User --> External["External repositories"]`}
+/>
+
+
+## Writing a Custom Command
+
+<Tabs>
+  <TabItem label="Python (.py)">
+    Add a YAML metadata block inside the leading docstring between `ARCHDOTS` markers. Parsed arguments and flags are injected as a global `args` dictionary:
+
+    ```python
+    """
+    ARCHDOTS
+    help: back up a directory to rclone remote
+    arguments:
+      - name: target
+        help: directory path to back up
+        required: true
+        type: str
+    flags:
+      - short: -n
+        long: --dry-run
+        help: simulate without uploading
+        type: bool
+    ARCHDOTS
+    """
+
+    args = args  # type: ignore
+
+    import subprocess
+
+    cmd = ["rclone", "copy", args["target"], "remote:backup"]
+    if args["dry_run"]:
+        cmd.append("--dry-run")
+    subprocess.run(cmd, check=False)
+    ```
+  </TabItem>
+  <TabItem label="Shell (.sh)">
+    Shell commands receive arguments as a bash associative array `args` (`0`/`1` for booleans, space-separated strings for lists) and `$ARCHDOTS` pointing to `runner.py`:
+
+    ```bash
+    # ARCHDOTS
+    # help: quick system info
+    # flags:
+    #   - long: --verbose
+    #     help: verbose output
+    #     type: bool
+    # ARCHDOTS
+
+    if [ "${args[verbose]}" -eq 1 ]; then
+        python $ARCHDOTS --info
+    fi
+    ```
+  </TabItem>
+</Tabs>
+
+:::tip[Command not showing up in `--help`?]
+`archdots` caches the command tree (`command_tree.json` and `metadata_dict.json`) under `~/.cache/archdots` based on file modification times. If you edit or add scripts and don't see updates, run:
+```sh
+dots --clear-argument-cache
+```
+:::
+
+See the [Custom Command Header Reference](/reference/custom-command-header/) for a complete breakdown of every `ARCHDOTS` metadata field, `nargs` interactions, and runtime `args` injection (as well as Python's [`argparse`](https://docs.python.org/3/library/argparse.html) documentation).

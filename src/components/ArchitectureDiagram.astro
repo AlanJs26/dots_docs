@@ -1,0 +1,416 @@
+---
+// Bespoke interactive-style architecture diagram matching the obsidian + Arch Cyan theme
+import ArrowIcon from './ArrowIcon.astro';
+---
+
+<figure class="ad-arch not-content">
+	<div class="ad-arch-canvas">
+		<!-- Top Hub: dots CLI -->
+		<div class="ad-arch-hub">
+			<div class="ad-arch-hub-eyebrow">
+				<span>00 // ENTRYPOINT</span>
+			</div>
+			<div class="ad-arch-hub-title">dots</div>
+			<div class="ad-arch-hub-pills">
+				<code>dots init</code>
+				<code>dots status</code>
+				<code>dots sync</code>
+			</div>
+		</div>
+
+		<!-- Distribution Bus -->
+		<div class="ad-arch-bus" aria-hidden="true">
+			<span class="ad-bus-stem"></span>
+			<span class="ad-bus-bar"></span>
+			<div class="ad-bus-drops">
+				<span class="ad-bus-drop"></span>
+				<span class="ad-bus-drop"></span>
+			</div>
+		</div>
+
+		<!-- 4 Managed Layer Cards -->
+		<div class="ad-arch-grid">
+			<a href="/guides/dotfiles/" class="ad-arch-card">
+				<div class="ad-arch-card-head">
+					<span class="ad-arch-tag">01 // DOTFILES</span>
+					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
+				</div>
+				<div class="ad-arch-card-title">Dotfiles</div>
+				<p class="ad-arch-card-desc">
+					Declarative home configuration synced via <code>chezmoi</code>, templates, and anti-umask diff filtering.
+				</p>
+			</a>
+
+			<a href="/guides/packages/" class="ad-arch-card">
+				<div class="ad-arch-card-head">
+					<span class="ad-arch-tag">02 // PACKAGES</span>
+					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
+				</div>
+				<div class="ad-arch-card-title">Packages</div>
+				<p class="ad-arch-card-desc">
+					Native and language managers orchestrated under one unified state machine and custom dependency graph.
+				</p>
+				<div class="ad-arch-badges">
+					<span>pacman</span>
+					<span>apt</span>
+					<span>deb</span>
+					<span>uv</span>
+					<span>npm</span>
+					<span>scoop</span>
+					<span>winget</span>
+				</div>
+			</a>
+
+			<a href="/guides/custom-packages/" class="ad-arch-card ad-arch-card-accent">
+				<div class="ad-arch-card-head">
+					<span class="ad-arch-tag">03 // CUSTOM BUILDS</span>
+					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
+				</div>
+				<div class="ad-arch-card-title">Custom PKGBUILDs</div>
+				<p class="ad-arch-card-desc">
+					Simplified version of archlinux's PKGBUILD that allows making your own packages.
+				</p>
+				<div class="ad-arch-rel-row">
+					<span class="ad-arch-rel">Packages</span>
+					<span class="ad-arch-rel">Health</span>
+				</div>
+			</a>
+
+			<a href="/guides/health-scripts/" class="ad-arch-card">
+				<div class="ad-arch-card-head">
+					<span class="ad-arch-tag">04 // SYSTEM SETUP</span>
+					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
+				</div>
+				<div class="ad-arch-card-title">Health Scripts</div>
+				<p class="ad-arch-card-desc">
+					General tasks that does not fit as a package, like configuring git default user or checking if backup is up to date.
+				</p>
+			</a>
+		</div>
+
+		<!-- Bottom Extension Connector -->
+		<div class="ad-arch-feed" aria-hidden="true">
+			<span class="ad-feed-line"></span>
+			<span class="ad-feed-pill"><ArrowIcon direction="up" size={13} /> feeds <code>packages/</code> &middot; <code>health/</code> &middot; <code>commands/</code> <ArrowIcon size={13} /> dots CLI</span>
+			<span class="ad-feed-line"></span>
+		</div>
+
+		<!-- External Repositories Bar -->
+		<a href="/guides/external-repos/" class="ad-arch-ext">
+			<div class="ad-arch-ext-left">
+				<span class="ad-arch-tag">EXTERNAL EXTENSION</span>
+				<div class="ad-arch-card-title">External Repositories</div>
+				<p class="ad-arch-card-desc">
+					Share modular <code>packages/</code>, <code>health/</code>, and custom CLI <code>commands/</code>.
+				</p>
+			</div>
+			<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
+		</a>
+	</div>
+
+	<figcaption class="ad-arch-caption">High-level components orchestrated by archdots</figcaption>
+</figure>
+
+<style>
+	.ad-arch {
+		margin: 1.75rem 0;
+		padding: 1.35rem;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.09));
+		border-radius: 0.85rem;
+		background: var(--ad-surface, #121216);
+		background-image: radial-gradient(var(--ad-grid-dot, rgba(255, 255, 255, 0.1)) 1px, transparent 1px);
+		background-size: 20px 20px;
+	}
+
+	.ad-arch-canvas {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	/* Top Hub */
+	.ad-arch-hub {
+		width: 100%;
+		max-width: 24rem;
+		padding: 1rem 1.25rem;
+		border-radius: 0.75rem;
+		border: 1px solid var(--ad-accent, #38bdf8);
+		background: var(--sl-color-bg, #09090b);
+		box-shadow: 0 0 28px -8px var(--ad-accent-glow, rgba(56, 189, 248, 0.22));
+		text-align: center;
+	}
+
+	.ad-arch-hub-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--ad-accent, #38bdf8);
+		margin-bottom: 0.35rem;
+	}
+
+	.ad-arch-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: var(--ad-emerald, #34d399);
+		box-shadow: 0 0 0 3px var(--ad-emerald-soft, rgba(52, 211, 153, 0.14));
+	}
+
+	.ad-arch-hub-title {
+		font-family: var(--ad-font-display);
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--ad-heading-color, #fafafa);
+		margin-bottom: 0.65rem;
+	}
+
+	.ad-arch-hub-pills {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.4rem;
+	}
+
+	.ad-arch-hub-pills code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.72rem;
+		padding: 0.15rem 0.48rem;
+		border-radius: 0.35rem;
+		border: 1px solid var(--ad-border-strong, rgba(255, 255, 255, 0.16));
+		background: var(--ad-surface-2, #18181d);
+		color: var(--ad-heading-color, #fafafa);
+	}
+
+	/* Distribution Bus */
+	.ad-arch-bus {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.ad-bus-stem {
+		width: 1px;
+		height: 1.15rem;
+		background: var(--ad-border-strong, rgba(255, 255, 255, 0.2));
+	}
+
+	.ad-bus-bar {
+		width: 50%;
+		height: 1px;
+		background: var(--ad-border-strong, rgba(255, 255, 255, 0.2));
+	}
+
+	.ad-bus-drops {
+		width: 50%;
+		display: flex;
+		justify-content: space-between;
+	}
+
+	.ad-bus-drop {
+		width: 1px;
+		height: 1rem;
+		background: var(--ad-border-strong, rgba(255, 255, 255, 0.2));
+	}
+
+	/* 2x2 Layer Grid */
+	.ad-arch-grid {
+		width: 100%;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.9rem;
+	}
+
+	.ad-arch-card,
+	.ad-arch-ext {
+		display: flex;
+		flex-direction: column;
+		padding: 1.05rem 1.15rem;
+		border-radius: 0.7rem;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.085));
+		background: var(--sl-color-bg, #09090b);
+		text-decoration: none;
+		color: inherit;
+		transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+	}
+
+	.ad-arch-card-accent {
+		border-color: rgba(56, 189, 248, 0.28);
+	}
+
+	.ad-arch-card:hover,
+	.ad-arch-ext:hover {
+		border-color: var(--ad-accent, #38bdf8);
+		background: var(--ad-surface-2, #18181d);
+		transform: translateY(-1px);
+	}
+
+	.ad-arch-card-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 0.45rem;
+	}
+
+	.ad-arch-tag {
+		font-family: var(--sl-font-mono);
+		font-size: 0.69rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ad-accent, #38bdf8);
+	}
+
+	.ad-arch-arrow {
+		display: inline-flex;
+		align-items: center;
+		color: var(--ad-muted, #a1a1aa);
+		transition: transform 0.15s ease, color 0.15s ease;
+	}
+
+	.ad-arch-card:hover .ad-arch-arrow,
+	.ad-arch-ext:hover .ad-arch-arrow {
+		color: var(--ad-accent, #38bdf8);
+		transform: translateX(2px);
+	}
+
+	.ad-arch-card-title {
+		font-family: var(--ad-font-display);
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--ad-heading-color, #fafafa);
+		margin-bottom: 0.35rem;
+	}
+
+	.ad-arch-card-desc {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--ad-muted, #a1a1aa);
+	}
+
+	.ad-arch-card-desc code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.82em;
+		padding: 0.06em 0.3em;
+		border-radius: 0.28rem;
+		border: 1px solid var(--ad-border-strong, rgba(255, 255, 255, 0.16));
+		background: var(--ad-surface, #121216);
+		color: var(--ad-heading-color, #fafafa);
+	}
+
+	.ad-arch-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.7rem;
+	}
+
+	.ad-arch-badges span {
+		font-family: var(--sl-font-mono);
+		font-size: 0.7rem;
+		padding: 0.12rem 0.42rem;
+		border-radius: 0.32rem;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.1));
+		background: var(--ad-surface, #121216);
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+
+	.ad-arch-rel-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.7rem;
+	}
+
+	.ad-arch-rel {
+		font-family: var(--sl-font-mono);
+		font-size: 0.7rem;
+		padding: 0.18rem 0.48rem;
+		border-radius: 0.35rem;
+		border: 1px solid var(--ad-border-strong, rgba(255, 255, 255, 0.14));
+		background: var(--ad-accent-soft, rgba(56, 189, 248, 0.1));
+		color: var(--ad-accent, #38bdf8);
+	}
+
+	.ad-arch-rel code {
+		color: var(--ad-heading-color, #fafafa);
+		font-family: inherit;
+	}
+
+	/* External Feed Connector */
+	.ad-arch-feed {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin-block: 0.25rem;
+	}
+
+	.ad-feed-line {
+		width: 1px;
+		height: 0.7rem;
+		border-inline-start: 1px dashed var(--ad-border-strong, rgba(255, 255, 255, 0.22));
+	}
+
+	.ad-feed-pill {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.72rem;
+		padding: 0.25rem 0.75rem;
+		border-radius: 999px;
+		border: 1px dashed var(--ad-border-strong, rgba(255, 255, 255, 0.22));
+		background: var(--sl-color-bg, #09090b);
+		color: var(--ad-muted, #a1a1aa);
+		text-align: center;
+	}
+
+	.ad-feed-pill code {
+		font-family: inherit;
+		color: var(--ad-accent, #38bdf8);
+	}
+
+	/* Bottom External Repos Bar */
+	.ad-arch-ext {
+		width: 100%;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		border-style: dashed;
+	}
+
+	.ad-arch-ext-left {
+		display: flex;
+		flex-direction: column;
+		gap: 0.22rem;
+	}
+
+	.ad-arch-caption {
+		margin-top: 1rem;
+		text-align: center;
+		font-family: var(--sl-font-mono);
+		font-size: 0.76rem;
+		letter-spacing: 0.02em;
+		color: var(--sl-color-gray-3, #71717a);
+	}
+
+	@media (max-width: 44rem) {
+		.ad-bus-bar,
+		.ad-bus-drops {
+			display: none;
+		}
+
+		.ad-arch-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

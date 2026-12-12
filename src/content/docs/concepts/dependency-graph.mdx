@@ -1,0 +1,43 @@
+---
+title: Dependency Graph
+description: Unified topological resolution across custom packages, health scripts, installed_dependencies, and inverse_depends.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+`archdots` resolves dependencies across **custom packages** (`custom:<name>` or `custom:<repo>/<name>`), **health scripts** (`health:<name>`), and **system package managers** (`apt:`, `pacman:`, `uv:`, etc.) in a single unified dependency graph.
+
+## Unified Topological Resolution
+
+When installing custom packages or health scripts:
+1. All `custom:*` and `health:*` nodes are sorted topologically using depth-first search with **mixed cycle detection** (e.g., `custom:a → health:b → custom:a` raises a `PackageException`).
+2. External package manager dependencies (such as `apt:` or `pacman:`) collected from all nodes in the graph are installed first.
+3. Local `custom` and `health` nodes execute in topological order, refreshing the path after every installation so newly installed binaries (e.g., `~/.local/bin`, `~/.cargo/bin`) are immediately visible to subsequent scripts.
+
+<Mermaid
+  chart={`
+  %%{ init: {"themeVariables": { "wrap": "false" },
+             "flowchart": { "curve": "linear",
+                            "markdownAutoWrap":"false",
+                            "wrappingWidth": "600" }
+            }
+  }%%
+  flowchart LR
+    AptRust["apt:rustup / pacman:rustup"] --> HealthRust["health:rustup-setup"]
+    HealthRust --> CustomTypst["custom:typst"]`}
+  caption="Example: external dependency -> health script -> custom package"
+/>
+
+## `installed_dependencies` (Side-Effects)
+
+Some custom `PKGBUILD`s install extra packages from another manager as side-effects inside `install()` (for example, adding an apt repo or installing a `.deb`). Declare them in `installed_dependencies=(...)` so `dots status` and `dots pkg list -s dependencies` count them as dependencies instead of flagging them as `unmanaged`.
+
+- Unlike `depends`, `installed_dependencies` are **not** installed beforehand.
+- If you later add one of those packages to `pkgs` in `config.yaml`, it immediately transitions to **`managed`**.
+
+## `inverse_depends`
+
+`inverse_depends=(...)` works in the opposite direction of `depends`: if package `A` lists `custom:B` or `apt:neovim` in `inverse_depends`, then installing `B` (directly via `dots pkg install` or indirectly as a dependency) automatically pulls `custom:A` into the installation graph.
+
+- **Managed-only activation:** `inverse_depends` only triggers when package `A` is listed as **`managed`** under `pkgs.custom` in `config.yaml`.
+- **Install-only:** Uninstalling `B` never triggers `inverse_depends` removals.

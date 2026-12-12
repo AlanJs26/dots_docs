@@ -1,0 +1,42 @@
+---
+title: "CLI: dots file"
+description: Reference for dots file subcommands built on chezmoi.
+---
+
+## Subcommands
+
+### `dots file add`
+```sh
+dots file add <target_files...>
+```
+Adds one or more files/directories (`~` expanded) to `chezmoi`.
+
+### `dots file forget`
+```sh
+dots file forget <files...>
+```
+Removes targets from `chezmoi` tracking without deleting them from disk.
+
+### `dots file list`
+```sh
+dots file list [folder...] [-s managed|pending|unmanaged] [--tree] [--level N]
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `folder` | `~` | Optional folder filter(s). |
+| `-s`, `--state` | `managed` | Dotfile state: `managed`, `pending`, or `unmanaged`. |
+| `--tree` | `false` | Render paths as a tree. |
+| `--level` | unlimited | Maximum depth when `--tree` is enabled. |
+
+### `dots file diff`
+```sh
+dots file diff
+```
+Shows filtered `chezmoi diff --reverse` (ignoring umask-only permission differences), falling back to `chezmoi git -- diff --cached` if empty.
+
+### `dots file git`
+```sh
+dots file git [-- <args...>]
+```
+Runs arbitrary `git` commands inside `~/.local/share/chezmoi`. Prefix long flags with `--` (e.g., `dots file git -- status --short`).

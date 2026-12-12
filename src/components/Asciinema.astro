@@ -1,0 +1,128 @@
+---
+import 'asciinema-player/dist/bundle/asciinema-player.css';
+
+interface Props {
+	src: string;
+	cols?: number;
+	rows?: number;
+	autoPlay?: boolean;
+	loop?: boolean;
+	idleTimeLimit?: number;
+	poster?: string;
+	title?: string;
+}
+
+const {
+	src,
+	cols = 92,
+	rows = 22,
+	autoPlay = false,
+	loop = false,
+	idleTimeLimit = 2,
+	poster = 'npt:0:1',
+	title,
+} = Astro.props;
+---
+
+<div class="asciinema-wrapper not-content">
+	{
+		title && (
+			<div class="asciinema-title">
+				<span class="asciinema-dots" aria-hidden="true">
+					<i class="dot-red"></i>
+					<i class="dot-amber"></i>
+					<i class="dot-green"></i>
+				</span>
+				<span class="asciinema-title-text">{title}</span>
+			</div>
+		)
+	}
+	<div
+		class="asciinema-mount"
+		data-src={src}
+		data-cols={cols}
+		data-rows={rows}
+		data-autoplay={String(autoPlay)}
+		data-loop={String(loop)}
+		data-idle-time-limit={idleTimeLimit}
+		data-poster={poster}
+	></div>
+</div>
+
+<script>
+	import * as AsciinemaPlayer from 'asciinema-player';
+
+	function mountPlayers() {
+		document.querySelectorAll<HTMLElement>('.asciinema-mount').forEach((el) => {
+			if (el.dataset.mounted === 'true') return;
+			el.dataset.mounted = 'true';
+			const src = el.dataset.src;
+			if (!src) return;
+			AsciinemaPlayer.create(src, el, {
+				cols: Number(el.dataset.cols) || 92,
+				rows: Number(el.dataset.rows) || 22,
+				autoPlay: el.dataset.autoplay === 'true',
+				loop: el.dataset.loop === 'true',
+				idleTimeLimit: Number(el.dataset.idleTimeLimit) || 2,
+				poster: el.dataset.poster || 'npt:0:1',
+				fit: 'width',
+			});
+		});
+	}
+
+	mountPlayers();
+	document.addEventListener('astro:after-swap', mountPlayers);
+</script>
+
+<style>
+	.asciinema-wrapper {
+		margin: 1.5rem 0;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.1));
+		border-radius: 0.75rem;
+		overflow: hidden;
+		background: var(--ad-terminal-bg, #0c0c10);
+		box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+	}
+
+	.asciinema-title {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.55rem 0.9rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.76rem;
+		font-weight: 500;
+		letter-spacing: 0.02em;
+		color: var(--sl-color-gray-2);
+		background: #131318;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.asciinema-dots {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.asciinema-dots i {
+		display: block;
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 999px;
+	}
+
+	.asciinema-dots .dot-red {
+		background: #ef4444;
+		opacity: 0.85;
+	}
+
+	.asciinema-dots .dot-amber {
+		background: #f59e0b;
+		opacity: 0.85;
+	}
+
+	.asciinema-dots .dot-green {
+		background: #10b981;
+		opacity: 0.85;
+	}
+</style>

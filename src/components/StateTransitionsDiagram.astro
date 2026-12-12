@@ -1,0 +1,393 @@
+---
+// Left-to-right horizontal state flow diagram matching the obsidian + semantic state badge theme
+import ArrowIcon from './ArrowIcon.astro';
+---
+
+<figure class="ad-st not-content">
+	<div class="ad-st-header">
+		<span>ENTRY / SOURCE</span>
+		<span>STATE FLOW &amp; TRANSITIONS</span>
+	</div>
+
+	<div class="ad-st-rows">
+		<!-- Row 1: Config-driven -->
+		<div class="ad-st-row">
+			<div class="ad-st-source">
+				<span class="ad-st-source-tag">01 // CONFIG</span>
+				<span class="ad-st-source-text">Declared in <code>config.yaml</code></span>
+			</div>
+
+			<div class="ad-st-track">
+				<span class="ad-st-badge ad-b-caution">pending</span>
+				<span class="ad-st-step">
+					<span class="ad-st-rail" aria-hidden="true"></span>
+					<code class="ad-st-action">dots sync / review (i)</code>
+					<span class="ad-st-arrow" aria-hidden="true"><ArrowIcon size={14} /></span>
+				</span>
+				<span class="ad-st-badge ad-b-success">managed</span>
+			</div>
+		</div>
+
+		<!-- Row 2: Custom / Health Registry -->
+		<div class="ad-st-row ad-st-row-fork">
+			<div class="ad-st-source">
+				<span class="ad-st-source-tag">02 // REGISTRY</span>
+				<span class="ad-st-source-text">
+					<code>dots pkg/health new</code><br />
+					<em>(without <code>--managed</code>)</em>
+				</span>
+			</div>
+
+			<div class="ad-st-track-stack">
+				<div class="ad-st-track">
+					<span class="ad-st-badge ad-b-default">registry</span>
+					<span class="ad-st-step">
+						<span class="ad-st-rail" aria-hidden="true"></span>
+						<span class="ad-st-action-text">add to <code>config.yaml</code></span>
+						<span class="ad-st-arrow" aria-hidden="true"><ArrowIcon size={14} /></span>
+					</span>
+					<span class="ad-st-badge ad-b-caution">pending</span>
+				</div>
+				<div class="ad-st-subtrack">
+					<span class="ad-st-elbow" aria-hidden="true">&#8627;</span>
+					<code class="ad-st-action">dots sync</code>
+					<span class="ad-st-arrow" aria-hidden="true"><ArrowIcon size={14} /></span>
+					<span class="ad-st-badge ad-b-success">managed</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Row 3: Dependency -->
+		<div class="ad-st-row">
+			<div class="ad-st-source">
+				<span class="ad-st-source-tag">03 // DEPENDENCY</span>
+				<span class="ad-st-source-text">Installed as dep / <code>installed_dependencies</code></span>
+			</div>
+
+			<div class="ad-st-track">
+				<span class="ad-st-badge ad-b-tip">dependencies</span>
+				<span class="ad-st-step">
+					<span class="ad-st-rail" aria-hidden="true"></span>
+					<span class="ad-st-action-text">add to <code>pkgs</code></span>
+					<span class="ad-st-arrow" aria-hidden="true"><ArrowIcon size={14} /></span>
+				</span>
+				<span class="ad-st-badge ad-b-success">managed</span>
+			</div>
+		</div>
+
+		<!-- Row 4: External / Review TUI -->
+		<div class="ad-st-row ad-st-row-fork">
+			<div class="ad-st-source">
+				<span class="ad-st-source-tag">04 // SYSTEM</span>
+				<span class="ad-st-source-text">Installed outside <code>dots</code></span>
+			</div>
+
+			<div class="ad-st-fork-wrap">
+				<div class="ad-st-fork-entry">
+					<span class="ad-st-badge ad-b-note">unmanaged</span>
+				</div>
+
+				<div class="ad-st-fork-branches">
+					<div class="ad-st-fork-item">
+						<code class="ad-st-action">dots pkg review (a)</code>
+						<span class="ad-st-arrow" aria-hidden="true"><ArrowIcon size={14} /></span>
+						<span class="ad-st-badge ad-b-success">managed</span>
+					</div>
+					<div class="ad-st-fork-item">
+						<code class="ad-st-action">dots pkg review (i)</code>
+						<span class="ad-st-arrow" aria-hidden="true"><ArrowIcon size={14} /></span>
+						<span class="ad-st-badge ad-b-danger">ignored</span>
+					</div>
+					<div class="ad-st-fork-item">
+						<code class="ad-st-action">dots pkg review (u)</code>
+						<span class="ad-st-arrow" aria-hidden="true"><ArrowIcon size={14} /></span>
+						<span class="ad-st-badge ad-b-muted">uninstalled</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<figcaption class="ad-st-caption">Package and health script state transitions</figcaption>
+</figure>
+
+<style>
+	.ad-st {
+		margin: 1.75rem 0;
+		padding: 1.25rem;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.09));
+		border-radius: 0.85rem;
+		background: var(--ad-surface, #121216);
+		background-image: radial-gradient(var(--ad-grid-dot, rgba(255, 255, 255, 0.1)) 1px, transparent 1px);
+		background-size: 20px 20px;
+	}
+
+	.ad-st-header {
+		display: grid;
+		grid-template-columns: 12.75rem minmax(0, 1fr);
+		gap: 1rem;
+		padding: 0 0.9rem 0.65rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.09em;
+		color: var(--sl-color-gray-3, #71717a);
+	}
+
+	.ad-st-rows {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+	}
+
+	.ad-st-row {
+		display: grid;
+		grid-template-columns: 12.75rem minmax(0, 1fr);
+		gap: 1rem;
+		align-items: center;
+		padding: 0.9rem 1rem;
+		border-radius: 0.7rem;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.085));
+		background: var(--sl-color-bg, #09090b);
+	}
+
+	.ad-st-row-fork {
+		align-items: start;
+	}
+
+	.ad-st-row-fork .ad-st-source {
+		padding-top: 0.15rem;
+	}
+
+	/* Source column */
+	.ad-st-source {
+		display: flex;
+		flex-direction: column;
+		gap: 0.22rem;
+	}
+
+	.ad-st-source-tag {
+		font-family: var(--sl-font-mono);
+		font-size: 0.66rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--ad-accent, #38bdf8);
+	}
+
+	.ad-st-source-text {
+		font-size: 0.82rem;
+		line-height: 1.45;
+		color: var(--ad-muted, #a1a1aa);
+	}
+
+	.ad-st-source-text em {
+		font-style: normal;
+		opacity: 0.85;
+	}
+
+	.ad-st-source-text code,
+	.ad-st-action-text code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.86em;
+		padding: 0.06em 0.3em;
+		border-radius: 0.28rem;
+		border: 1px solid var(--ad-border-strong, rgba(255, 255, 255, 0.14));
+		background: var(--ad-surface, #121216);
+		color: var(--ad-heading-color, #fafafa);
+		white-space: nowrap;
+	}
+
+	/* Horizontal flow track */
+	.ad-st-track-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.ad-st-track {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.38rem;
+	}
+
+	.ad-st-subtrack {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		padding-inline-start: 1.25rem;
+	}
+
+	.ad-st-elbow {
+		font-family: var(--sl-font-mono);
+		font-size: 0.9rem;
+		color: var(--sl-color-gray-3, #71717a);
+		line-height: 1;
+	}
+
+	.ad-st-step {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.34rem;
+	}
+
+	.ad-st-rail {
+		width: 0.45rem;
+		height: 1px;
+		background: var(--ad-border-strong, rgba(255, 255, 255, 0.22));
+	}
+
+	.ad-st-arrow {
+		display: inline-flex;
+		align-items: center;
+		color: var(--sl-color-gray-3, #71717a);
+	}
+
+	.ad-st-action,
+	.ad-st-action-text {
+		font-family: var(--sl-font-mono);
+		font-size: 0.7rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		white-space: nowrap;
+	}
+
+	.ad-st-action {
+		padding: 0.14rem 0.4rem;
+		border-radius: 0.32rem;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.1));
+		background: var(--ad-surface, #121216);
+	}
+
+	/* Fork for unmanaged */
+	.ad-st-fork-wrap {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.85rem;
+	}
+
+	.ad-st-fork-entry {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.ad-st-fork-branches {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding-inline-start: 0.85rem;
+		border-inline-start: 1px solid var(--ad-border-strong, rgba(255, 255, 255, 0.2));
+	}
+
+	.ad-st-fork-item {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.42rem;
+	}
+
+	.ad-st-fork-item::before {
+		content: '';
+		position: absolute;
+		inset-inline-start: -0.85rem;
+		top: 50%;
+		width: 0.55rem;
+		height: 1px;
+		background: var(--ad-border-strong, rgba(255, 255, 255, 0.2));
+	}
+
+	/* Semantic State Badges */
+	.ad-st-badge {
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		font-weight: 600;
+		padding: 0.22rem 0.6rem;
+		border-radius: 0.4rem;
+		border: 1px solid transparent;
+		white-space: nowrap;
+	}
+
+	.ad-b-note {
+		background: rgba(59, 130, 246, 0.14);
+		border-color: rgba(59, 130, 246, 0.42);
+		color: #93c5fd;
+	}
+
+	.ad-b-caution {
+		background: rgba(245, 158, 11, 0.14);
+		border-color: rgba(245, 158, 11, 0.42);
+		color: #fcd34d;
+	}
+
+	.ad-b-tip {
+		background: rgba(168, 85, 247, 0.14);
+		border-color: rgba(168, 85, 247, 0.42);
+		color: #d8b4fe;
+	}
+
+	.ad-b-danger {
+		background: rgba(239, 68, 68, 0.14);
+		border-color: rgba(239, 68, 68, 0.42);
+		color: #fca5a5;
+	}
+
+	.ad-b-default {
+		background: rgba(56, 189, 248, 0.12);
+		border-color: rgba(56, 189, 248, 0.38);
+		color: #7dd3fc;
+	}
+
+	.ad-b-success {
+		background: rgba(52, 211, 153, 0.14);
+		border-color: rgba(52, 211, 153, 0.45);
+		color: #6ee7b7;
+	}
+
+	.ad-b-muted {
+		background: var(--ad-surface-2, #18181d);
+		border-color: var(--ad-border-strong, rgba(255, 255, 255, 0.16));
+		color: var(--ad-muted, #a1a1aa);
+	}
+
+	:global(:root[data-theme='light']) .ad-b-note {
+		color: #1d4ed8;
+	}
+	:global(:root[data-theme='light']) .ad-b-caution {
+		color: #b45309;
+	}
+	:global(:root[data-theme='light']) .ad-b-tip {
+		color: #7e22ce;
+	}
+	:global(:root[data-theme='light']) .ad-b-danger {
+		color: #b91c1c;
+	}
+	:global(:root[data-theme='light']) .ad-b-default {
+		color: #0369a1;
+	}
+	:global(:root[data-theme='light']) .ad-b-success {
+		color: #047857;
+	}
+
+	.ad-st-caption {
+		margin-top: 1rem;
+		text-align: center;
+		font-family: var(--sl-font-mono);
+		font-size: 0.76rem;
+		letter-spacing: 0.02em;
+		color: var(--sl-color-gray-3, #71717a);
+	}
+
+	@media (max-width: 48rem) {
+		.ad-st-header {
+			display: none;
+		}
+
+		.ad-st-row {
+			grid-template-columns: 1fr;
+			gap: 0.7rem;
+		}
+	}
+</style>

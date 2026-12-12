@@ -1,0 +1,39 @@
+---
+title: Development & Testing
+description: Local development conventions, extending PackageManager, unit tests, and Docker E2E test suites.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Local Setup & Conventions
+
+```sh
+git clone https://github.com/AlanJs26/dots.git
+cd dots
+uv sync
+uv run runner.py --help
+```
+
+- **Console output:** Use [Rich](https://rich.readthedocs.io/) consoles/helpers from `archdots.ui.console` (`print_title`, `warn_console`, `err_console`, `confirm`, `prompt`) and `print_paged()` from `archdots.ui.pager` for long lists.
+- **Exceptions:** Raise domain exceptions from `archdots.core.exceptions` (`PackageException`, `PackageManagerException`, `SettingsException`, `CommandException`, `ParseException`) so `main()` formats them cleanly and exits with `os._exit(1)`.
+- **New CLI commands:** Place scripts under `commands/` with an `ARCHDOTS` YAML metadata header.
+- **Adding a PackageManager:** Subclass `PackageManager` (`archdots.packages.managers.base`, using `SingletonMeta`), implement `install`, `uninstall`, `is_available`, and `get_installed` (decorated with `@memoize` supporting `use_memo: bool`), and register it in `archdots.packages.managers.registry`.
+
+## Running Tests
+
+<Tabs>
+  <TabItem label="Unit Tests">
+    Fast isolated tests (`tests/unit/test_phase1.py` through `test_phase5.py`):
+    ```sh
+    uv run python -m unittest discover -s tests/unit -v
+    ```
+  </TabItem>
+  <TabItem label="Docker E2E Suite">
+    Full end-to-end tests in clean Ubuntu and Arch Linux containers (`tests/docker/run_tests.sh`), covering bootstrap (`phase1`), daily workflows (`phase2`), and machine restore (`phase3`) using `PtySession` and local HTTP/Git/`.deb`/npm fixtures:
+    ```sh
+    ./tests/docker/run_tests.sh ubuntu
+    ./tests/docker/run_tests.sh archlinux
+    ./tests/docker/run_tests.sh all
+    ```
+  </TabItem>
+</Tabs>

@@ -1,0 +1,60 @@
+---
+title: Managing Dotfiles
+description: Track, inspect, diff, and sync your dotfiles with chezmoi through dots file and dots sync files.
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+import Asciinema from '../../../components/Asciinema.astro';
+
+`archdots` wraps [chezmoi](https://www.chezmoi.io/user-guide/daily-operations/) to track home-directory files, filter noisy umask-only permission diffs, and commit/push changes cleanly.
+
+<Asciinema src="/casts/files.cast" title="dots file list --tree, dots file diff, and dots sync files" rows={16} />
+
+## Daily Workflow
+
+- **Track files or directories:**
+  ```sh
+  dots file add ~/.zshrc ~/.config/nvim
+  ```
+- **Inspect managed, pending, or unmanaged dotfiles:**
+  ```sh
+  dots file list --tree --level 2 ~/.config
+  dots file list -s pending
+  dots file list -s unmanaged ~/.config
+  ```
+- **Preview differences:**
+  ```sh
+  dots file diff
+  ```
+  `dots file diff` runs `chezmoi diff --reverse` (comparing local changes against your repo), strips mode-only umask noise (such as `0644` vs. `0664`), and falls back to `chezmoi git -- diff --cached` if no unstaged diff exists.
+- **Stop tracking without deleting the local file:**
+  ```sh
+  dots file forget ~/.old_rc
+  ```
+- **Run arbitrary git commands inside the chezmoi repo:**
+  ```sh
+  dots file git -- status --short
+  ```
+
+## How `chezmoi` Source Prefixes Decode
+
+<FileTree>
+- ~/.local/share/chezmoi/home/
+  - dot_zshrc # -> ~/.zshrc
+  - private_dot_ssh/ # -> ~/.ssh (0700 permissions)
+  - executable_run_once.sh # -> ~/run_once.sh (+x)
+  - dot_config/
+    - nvim/
+      - init.lua # -> ~/.config/nvim/init.lua
+    - symlink_archdots.tmpl # -> ~/.config/archdots (symlink)
+</FileTree>
+
+## Syncing Files (`dots sync files`)
+
+Running `dots sync files` performs the following sequence:
+1. Runs `chezmoi re-add` for modified tracked files.
+2. Reads the `chezmoi:` list in `config.yaml` (e.g., `~/.config/archdots`), forgets each entry in parallel, and re-adds it with `chezmoi add --force`.
+3. Stages changes with `chezmoi git add .`.
+4. If changes are staged, prompts to commit (default timestamp message `DD-MM-YY HH:MM:SS` or custom) and push.
+
+Use `dots sync files --commit` to skip re-adding and go straight to commit/push.

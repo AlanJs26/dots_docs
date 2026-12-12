@@ -1,0 +1,67 @@
+---
+title: Configuration (config.yaml)
+description: Complete schema for ~/.config/archdots/config.yaml, imports, distributed saving, and environment variables.
+---
+
+`archdots` reads its configuration from `~/.config/archdots/config.yaml`, merging defaults from `chezmoi_template/archdots/config.yaml` and resolving nested `import:` files.
+
+## Annotated `config.yaml`
+
+```yaml
+# Skip checking/installing default_packages/ during `dots init`
+# default_packages: false
+
+# Split configuration across files (relative paths resolve from ~/.config/archdots)
+import:
+  - ./chezmoi.yaml
+  - ./ubuntu_pkgs.yaml: ubuntu       # loaded only when platform supports 'ubuntu'
+  - ./hyprland.yaml: hyprland       # loaded only while Hyprland is active
+
+# Extra paths re-added automatically by `dots sync files`
+chezmoi:
+  - ~/.config/archdots
+
+# Managed packages grouped by package manager
+pkgs:
+  apt:
+    - curl
+    - ripgrep
+  uv:
+    - ruff@3.12
+  custom:
+    - typst
+    - alan_external/my-tool        # repo-qualified custom package
+
+# Ignored packages (exact, glob:<pattern>, or re:<regex>; wins over pkgs on conflict)
+ignored_pkgs:
+  apt:
+    - glob:linux-headers*
+    - re:^lib32-
+
+# Managed health scripts executed by `dots sync health`
+health:
+  - rustup-setup
+
+# External repositories (Git URLs, user/repo shorthands, or local paths)
+external:
+  - AlanJs26/dots_packages
+  - ~/Documents/local_external
+```
+
+## Imports & Distributed Saving
+
+- **Recursive & deduplicated:** Nested `import:` statements are resolved recursively and merged without duplicate list items.
+- **Caching:** Merged output is cached at `~/.cache/archdots/config.yaml.cache` and invalidated automatically whenever any imported file's `mtime` changes.
+- **Distributed `save()`:** When `dots pkg review`, `dots pkg new`, `dots pkg delete`, or `dots health new/delete` modifies `config`, `ConfigManager.save()` writes changes back to the imported file where each item originated—preserving YAML comments via `ruamel.yaml`.
+
+## Environment Variables
+
+| Variable | Effect |
+| --- | --- |
+| `ARCHDOTS_ASSUME_YES` | When `1`/`true`/`yes`, runs `dots init` non-interactively assuming confirmation defaults. |
+| `ARCHDOTS_NON_INTERACTIVE` | Forces `PromptSession` into non-interactive mode (uses defaults or reads stdin lines). |
+| `ARCHDOTS_GIT_ORIGIN` | Supplies the remote Git origin URL non-interactively during `dots init`. |
+| `EDITOR` / `VISUAL` | Preferred terminal editor used by `dots pkg edit`, `dots health edit`, and `dots settings edit`. |
+| `NPM_CONFIG_PREFIX` | Included by `refresh_session_path()` (`$NPM_CONFIG_PREFIX/bin`) during package sync. |
+
+Reference: [YAML 1.2 Specification](https://yaml.org/).

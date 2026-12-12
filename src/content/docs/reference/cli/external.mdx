@@ -1,0 +1,36 @@
+---
+title: "CLI: dots external"
+description: Reference for dots external subcommands.
+---
+
+## Subcommands
+
+### `dots external list`
+```sh
+dots external list
+```
+Lists all entries declared under `external:` in `config.yaml`, showing `Name`, `Type` (`git` or `local`), `Source`, `Revision` (short commit + configured revision), and `Status` (`installed`, `not installed`, `missing local path`, `invalid manifest`). Emits a warning for missing local folders.
+
+### `dots external add`
+```sh
+dots external add <source> [-r/--revision REV]
+```
+Validates and clones a Git repository (`URL` or `user/repo`) into `~/.config/archdots/external/<name>`, updates `external-lock.yaml`, and appends it to `config.yaml`. Local paths are validated if present and added without lockfile entries.
+
+### `dots external update`
+```sh
+dots external update [name...]
+```
+Compares `config.yaml` against `external-lock.yaml`, clones missing Git repos, checks out or fast-forwards revisions, prunes removed entries from the lockfile, and clears CLI caches. Skips local paths.
+
+### `dots external remove`
+```sh
+dots external remove <target> [-y/--yes]
+```
+Removes an external repository (matched by manifest `name` or `source`) from `config.yaml` and `external-lock.yaml`, and deletes its cloned directory under `~/.config/archdots/external/` (never deletes external local folders).
+
+### `dots external info`
+```sh
+dots external info [name]
+```
+Displays manifest metadata, locked commit, active vs. excluded `packages`, `health` scripts, and `commands`.

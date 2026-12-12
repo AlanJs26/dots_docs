@@ -1,0 +1,389 @@
+/* ==========================================================================
+   archdots — Custom Starlight Theme
+   Dark-first obsidian palette with Arch Cyan accents & crisp light mode
+   ========================================================================== */
+
+:root {
+	/* Typography */
+	--sl-font: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	--ad-font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+	--sl-content-width: 58rem;
+
+	/* Neutral & Canvas Hierarchy (Dark) */
+	--sl-color-white: #f4f4f5;
+	--sl-color-gray-1: #e4e4e7;
+	--sl-color-gray-2: #a1a1aa;
+	--sl-color-gray-3: #71717a;
+	--sl-color-gray-4: #3f3f46;
+	--sl-color-gray-5: #27272a;
+	--sl-color-gray-6: #141418;
+	--sl-color-black: #09090b;
+
+	/* Arch Cyan Accent */
+	--sl-color-accent-low: #0c2438;
+	--sl-color-accent: #38bdf8;
+	--sl-color-accent-high: #7dd3fc;
+
+	/* Starlight Semantic Surfaces */
+	--sl-color-bg: #09090b;
+	--sl-color-bg-nav: rgba(9, 9, 11, 0.82);
+	--sl-color-bg-sidebar: #0b0b0e;
+	--sl-color-bg-inline-code: #141418;
+	--sl-color-text: #d4d4d8;
+	--sl-color-text-accent: #38bdf8;
+	--sl-color-text-invert: #09090b;
+	--sl-color-hairline-light: rgba(255, 255, 255, 0.1);
+	--sl-color-hairline: rgba(255, 255, 255, 0.075);
+	--sl-color-hairline-shade: rgba(255, 255, 255, 0.08);
+	--sl-color-backdrop-overlay: rgba(5, 5, 7, 0.78);
+
+	/* Custom archdots Design Tokens */
+	--ad-surface: #121216;
+	--ad-surface-2: #18181d;
+	--ad-surface-hover: #1c1c22;
+	--ad-border: rgba(255, 255, 255, 0.085);
+	--ad-border-strong: rgba(255, 255, 255, 0.16);
+	--ad-accent: #38bdf8;
+	--ad-accent-soft: rgba(56, 189, 248, 0.12);
+	--ad-accent-glow: rgba(56, 189, 248, 0.22);
+	--ad-emerald: #34d399;
+	--ad-emerald-soft: rgba(52, 211, 153, 0.14);
+	--ad-amber: #f59e0b;
+	--ad-grid-dot: rgba(255, 255, 255, 0.12);
+	--ad-heading-color: #fafafa;
+	--ad-muted: #a1a1aa;
+	--ad-terminal-bg: #0c0c10;
+}
+
+:root[data-theme='light'] {
+	--sl-color-white: #09090b;
+	--sl-color-gray-1: #18181b;
+	--sl-color-gray-2: #3f3f46;
+	--sl-color-gray-3: #52525b;
+	--sl-color-gray-4: #a1a1aa;
+	--sl-color-gray-5: #e4e4e7;
+	--sl-color-gray-6: #f4f4f5;
+	--sl-color-black: #ffffff;
+
+	--sl-color-accent-low: #e0f2fe;
+	--sl-color-accent: #0284c7;
+	--sl-color-accent-high: #0369a1;
+
+	--sl-color-bg: #fafafa;
+	--sl-color-bg-nav: rgba(250, 250, 250, 0.86);
+	--sl-color-bg-sidebar: #f4f4f6;
+	--sl-color-bg-inline-code: #f1f5f9;
+	--sl-color-text: #27272a;
+	--sl-color-text-accent: #0284c7;
+	--sl-color-text-invert: #ffffff;
+	--sl-color-hairline-light: rgba(9, 9, 11, 0.11);
+	--sl-color-hairline: rgba(9, 9, 11, 0.08);
+	--sl-color-hairline-shade: rgba(9, 9, 11, 0.09);
+
+	--ad-surface: #ffffff;
+	--ad-surface-2: #f4f4f6;
+	--ad-surface-hover: #efeff3;
+	--ad-border: rgba(9, 9, 11, 0.09);
+	--ad-border-strong: rgba(9, 9, 11, 0.16);
+	--ad-accent: #0284c7;
+	--ad-accent-soft: rgba(2, 132, 199, 0.1);
+	--ad-accent-glow: rgba(2, 132, 199, 0.16);
+	--ad-emerald: #059669;
+	--ad-emerald-soft: rgba(5, 150, 105, 0.12);
+	--ad-amber: #d97706;
+	--ad-grid-dot: rgba(9, 9, 11, 0.11);
+	--ad-heading-color: #09090b;
+	--ad-muted: #52525b;
+	--ad-terminal-bg: #0d0e12;
+}
+
+/* --------------------------------------------------------------------------
+   Global Typography & Base Refinements
+   -------------------------------------------------------------------------- */
+
+body {
+	font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4 {
+	font-family: var(--ad-font-display);
+	letter-spacing: -0.025em;
+	color: var(--ad-heading-color);
+}
+
+/* --------------------------------------------------------------------------
+   Header & Search Pill
+   -------------------------------------------------------------------------- */
+
+header.header {
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	border-bottom: 1px solid var(--ad-border);
+}
+
+header.header .site-title {
+	font-family: var(--ad-font-display);
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	color: var(--ad-heading-color);
+	gap: 0.6rem;
+}
+
+header.header .site-title img {
+	width: 1.65rem;
+	height: 1.65rem;
+}
+
+site-search button[data-open-modal] {
+	background: var(--ad-surface);
+	border: 1px solid var(--ad-border);
+	border-radius: 0.5rem;
+	color: var(--ad-muted);
+	font-size: 0.84rem;
+	transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+site-search button[data-open-modal]:hover {
+	border-color: var(--ad-border-strong);
+	background: var(--ad-surface-2);
+	color: var(--ad-heading-color);
+}
+
+site-search kbd {
+	font-family: var(--sl-font-mono);
+	font-size: 0.7rem;
+	border: 1px solid var(--ad-border);
+	background: var(--sl-color-bg);
+	border-radius: 0.3rem;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar Navigation
+   -------------------------------------------------------------------------- */
+
+.sidebar-pane {
+	border-inline-end: 1px solid var(--ad-border);
+}
+
+.sidebar-content summary .large {
+	font-family: var(--sl-font-mono);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.sidebar-content ul ul {
+	border-inline-start: 1px solid var(--ad-border);
+	padding-inline-start: 0.6rem;
+	margin-inline-start: 0.35rem;
+}
+
+.sidebar-content a {
+	border-radius: 0.42rem;
+	font-size: 0.875rem;
+	padding-block: 0.38rem;
+	padding-inline: 0.65rem;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-content a:hover {
+	background: var(--ad-surface-2);
+	color: var(--ad-heading-color);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+	background: var(--ad-accent-soft);
+	color: var(--ad-accent);
+	font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Right Table of Contents (Stepped Vertical Rail)
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 72rem) {
+	.right-sidebar-container {
+		width: 15rem !important;
+		flex-shrink: 0;
+	}
+
+	[data-has-sidebar][data-has-toc] .main-pane {
+		--sl-content-margin-inline: auto;
+		width: calc(100% - 15rem) !important;
+	}
+}
+
+starlight-toc h2 {
+	font-family: var(--sl-font-mono);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+starlight-toc ul {
+	border-inline-start: 1px solid var(--ad-border);
+	padding-inline-start: 0;
+}
+
+starlight-toc a {
+	border-inline-start: 2px solid transparent;
+	margin-inline-start: -1px;
+	padding-block: 0.28rem;
+	padding-inline-start: calc(0.85rem + var(--depth, 0) * 0.65rem);
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-3);
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+starlight-toc a:hover {
+	color: var(--ad-heading-color);
+}
+
+starlight-toc a[aria-current='true'] {
+	border-inline-start-color: var(--ad-accent);
+	color: var(--ad-accent);
+	background: transparent;
+	font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Markdown Content, Inline Code, Tables, Callouts & Pagination
+   -------------------------------------------------------------------------- */
+
+.sl-markdown-content a:not(.sl-link-card a, .not-content a) {
+	color: var(--ad-accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+.sl-markdown-content :not(pre) > code {
+	font-family: var(--sl-font-mono);
+	font-size: 0.84em;
+	background: var(--sl-color-bg-inline-code);
+	border: 1px solid var(--ad-border-strong);
+	border-radius: 0.35rem;
+	padding: 0.12em 0.38em;
+	color: var(--ad-heading-color);
+}
+
+.sl-markdown-content blockquote {
+	border-inline-start: 2px solid var(--ad-accent);
+	background: var(--ad-surface);
+	padding: 0.75rem 1rem;
+	border-radius: 0 0.45rem 0.45rem 0;
+	color: var(--ad-muted);
+}
+
+.sl-markdown-content table {
+	display: block;
+	width: max-content;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+	border: 1px solid var(--ad-border);
+	background: var(--ad-surface);
+}
+
+.sl-markdown-content th {
+	font-family: var(--sl-font-mono);
+	font-size: 0.76rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	background: var(--ad-surface-2);
+	color: var(--ad-heading-color);
+	border-bottom: 1px solid var(--ad-border-strong);
+}
+
+.sl-markdown-content th,
+.sl-markdown-content td {
+	border-color: var(--ad-border);
+	padding: 0.85rem 1.15rem;
+	vertical-align: middle;
+}
+
+.sl-markdown-content th:first-child,
+.sl-markdown-content td:first-child {
+	white-space: nowrap;
+	padding-inline-start: 1.15rem;
+}
+
+.sl-markdown-content table :not(pre) > code,
+.sl-badge {
+	white-space: nowrap;
+}
+
+.sl-markdown-content tbody tr:hover {
+	background: var(--ad-surface-2);
+}
+
+.starlight-aside {
+	border: 1px solid var(--ad-border);
+	border-inline-start-width: 3px;
+	border-radius: 0.6rem;
+	background: var(--ad-surface);
+}
+
+.expressive-code .frame {
+	border: 1px solid var(--ad-border);
+	border-radius: 0.65rem;
+	overflow: hidden;
+	box-shadow: none;
+}
+
+.pagination-links a {
+	background: var(--ad-surface);
+	border: 1px solid var(--ad-border);
+	border-radius: 0.65rem;
+	box-shadow: none;
+	transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.pagination-links a:hover {
+	border-color: var(--ad-accent);
+	background: var(--ad-surface-2);
+	transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Full-Bleed Landing Page Override (Scoped strictly to pages with .ad-landing)
+   -------------------------------------------------------------------------- */
+
+main:has(.ad-landing) {
+	padding-bottom: 0;
+}
+
+main:has(.ad-landing) > .content-panel:has(#_top) {
+	display: none;
+}
+
+main:has(.ad-landing) > .content-panel {
+	padding: 0;
+	border-top: none;
+}
+
+main:has(.ad-landing) > .content-panel > .sl-container {
+	max-width: 100%;
+	margin-inline: 0;
+}
+
+main:has(.ad-landing) > .content-panel > .sl-container > .sl-markdown-content {
+	margin-top: 0;
+}
+
+main:has(.ad-landing) > .content-panel > .sl-container > footer.sl-flex {
+	display: none;
+}

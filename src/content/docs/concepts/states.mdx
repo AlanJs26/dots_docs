@@ -1,0 +1,38 @@
+---
+title: Package & Health States
+description: How archdots classifies packages and health scripts across managed, pending, unmanaged, dependencies, registry, and ignored.
+---
+
+import { Badge } from '@astrojs/starlight/components';
+import StateTransitionsDiagram from '../../../components/StateTransitionsDiagram.astro';
+
+Every package and health script tracked by `archdots` falls into a well-defined state based on two questions: **Is it installed/configured on the machine?** and **Is it declared in `config.yaml`?**
+
+## State Matrix
+
+### Packages
+
+| State | Installed | Declared in `config.yaml` | Description |
+| :---: | :---: | :---: | --- |
+| <Badge text="managed" variant="success" /> | ✅ | ✅ | Desired target state. Installed and declared in `pkgs`. |
+| <Badge text="pending" variant="caution" /> | ❌ | ✅ | Declared in `pkgs` but missing on this machine.<br/> Installed by `dots sync`. |
+| <Badge text="unmanaged" variant="note" /> | ✅ | ❌ | Installed on the system <br/>(excluding `deb`, `dependencies`, and `ignored`). |
+| <Badge text="dependencies" variant="tip" /> | ✅ | ❌ | Present only as a dependency<br/> (`depends`, `installed_dependencies`, or PM auto-installed). |
+| <Badge text="registry" variant="default" /> | ❌<br/> (or&nbsp;unlisted) | ❌ | Available custom `PKGBUILD`s in `packages/` or `external/` not listed in `pkgs`. |
+| <Badge text="ignored" variant="danger" /> | Any | `ignored_pkgs` | Excluded by exact name, `glob:`, or `re:` in `ignored_pkgs`. |
+
+### Health Scripts
+
+| State | Configured | Declared in `config.yaml` | Description |
+| :---: | :---: | :---: | --- |
+| <Badge text="managed" variant="success" /> | ✅ | ✅ | Desired target state. `check()` passes and declared in `health`. |
+| <Badge text="pending" variant="caution" /> | ❌ | ✅ | Declared in `health` but `check()` fails on this machine. Configured by `dots sync`. |
+| <Badge text="registry" variant="default" /> | ❌<br/> (or&nbsp;unlisted) | ❌ | Available scripts in `health/` or `external/` not listed in `health`. |
+
+## State Transitions
+
+<StateTransitionsDiagram />
+
+:::caution[Conflict resolution: `pkgs` vs. `ignored_pkgs`]
+If a package matches both `pkgs` and `ignored_pkgs`, **`ignored_pkgs` always wins** and `archdots` prints a warning listing the conflicting entries.
+:::

@@ -1,0 +1,56 @@
+---
+title: "CLI: dots health"
+description: Reference for dots health subcommands.
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Subcommands
+
+### `dots health list`
+```sh
+dots health list
+```
+Lists all available health scripts with their <Badge text="managed" variant="success" /> or <Badge text="registry" variant="default" /> status.
+
+### `dots health check`
+```sh
+dots health check [name...] [--verbose]
+```
+Runs `check()` on selected (or all) health scripts and prints `configured` / `unconfigured` status.
+
+### `dots health install`
+```sh
+dots health install [name...] [-y|--yes] [--force]
+```
+Installs declared dependencies in topological order and configures the selected health scripts.
+
+### `dots health uninstall`
+```sh
+dots health uninstall [name...] [-y|--yes] [--force]
+```
+Runs `uninstall()` on the selected health scripts without removing shared system dependencies.
+
+### `dots health new`
+```sh
+dots health new [name] [description] [--platform linux|windows] [--depends DEP...] [--managed] [--no-edit] [-y]
+```
+Creates a new health script `PKGBUILD` under `~/.config/archdots/health/<name>/` and optionally adds it to `health:` in `config.yaml` when `--managed` is passed.
+
+### `dots health edit`
+```sh
+dots health edit [name]
+```
+Opens a health script's `PKGBUILD` in your configured editor.
+
+### `dots health info`
+```sh
+dots health info [name]
+```
+Displays metadata, `configured` / `unconfigured` status, and <Badge text="managed" variant="success" /> / <Badge text="registry" variant="default" /> state.
+
+### `dots health delete`
+```sh
+dots health delete [name...] [-y|--yes]
+```
+Optionally unconfigures, deletes the script directory, and removes the script from `health:` in `config.yaml`.

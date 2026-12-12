@@ -1,0 +1,43 @@
+---
+title: Directory Structure
+description: Where archdots stores dotfiles, configuration, external repositories, and build caches.
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+`archdots` separates **versioned user configuration** (managed by `chezmoi`) from **cloned external repositories** and **ephemeral build caches**.
+
+## Dotfiles & Config Layout
+
+By default, `chezmoi_template/` uses [`.chezmoiroot`](https://www.chezmoi.io/reference/special-files/chezmoiroot/) pointing to `home/`, keeping the `archdots/` folder separate so it is symlinked rather than copied file-by-file into `$HOME`.
+
+<FileTree>
+- ~/.local/share/chezmoi/
+  - .chezmoiroot # contains "home"
+  - .gitignore
+  - archdots/ # symlink target for ~/.config/archdots
+    - config.yaml # main configuration
+    - external-lock.yaml # lockfile for git external repos
+    - commands/
+    - packages/
+    - health/
+    - external/ # cloned git external repos
+  - home/
+    - .chezmoiignore
+    - dot_config/
+      - symlink_archdots.tmpl
+    - dot_zshrc
+</FileTree>
+
+## Cache Directory (`~/.cache/archdots`)
+
+On Linux, caches live under `~/.cache/archdots` (on Windows: `~/AppData/Local/Temp/archdots`):
+
+- `command_tree.json` & `metadata_dict.json`: Cached dynamic CLI parser tree (clear with `dots --clear-argument-cache`).
+- `config.yaml.cache`: Cached merged configuration invalidated automatically by file `mtime` changes across `import:` files.
+- `<pkg>/` & `health/<pkg>/`: Working directory for `PKGBUILD` execution, containing generated `<fn>.sh` / `<fn>.ps1` scripts and `sources.txt`.
+
+
+:::note[Restoring disk space]
+`archdots` does not free his cache automatically, which can get very large since it is usually used for building packages. To save space is a good ideia to delete this folder once in a while.
+:::

@@ -1,0 +1,57 @@
+---
+title: "CLI: Core, Init & Sync"
+description: Global flags, dots init, dots status, and dots sync orchestration.
+---
+
+import SyncFlow from '../../../../components/SyncFlow.astro';
+
+## Global Flags
+
+```sh
+dots [--clear-argument-cache] [--info]
+```
+
+| Flag | Description |
+| --- | --- |
+| `--clear-argument-cache` | Deletes `command_tree.json`, `metadata_dict.json`, and `config.yaml.cache`. |
+| `--info` | Displays `config folder`, `cache folder`, `chezmoi folder`, and `recognized platform`. |
+
+---
+
+## `dots init`
+
+```sh
+dots init [--remote REMOTE] [--from-scratch]
+```
+
+| Flag | Type | Description |
+| --- | --- | --- |
+| `--remote` | `str` | Remote Git repository URL to clone and apply via `chezmoi`. |
+| `--from-scratch` | `bool` | Initialize a new `chezmoi` repository from `chezmoi_template/`. |
+
+---
+
+## `dots status`
+
+Displays counts for:
+- **Packages:** `managed`, `unmanaged`, `pending`, `dependencies`, `registry`, `ignored`.
+- **Files:** `managed` (via `chezmoi managed`) and `pending` (deduplicated union of filtered `chezmoi diff` and `git diff --cached`).
+- **Health:** `configured`, `pending` (among `managed`), and `registry` (unlisted scripts).
+
+---
+
+## `dots sync`
+
+```sh
+dots sync [type] [extra...] [--commit]
+```
+
+<SyncFlow />
+
+| Argument / Flag | Required | Description |
+| --- | :---: | --- |
+| `type` | ❌ | One of `files`, `external`, `pkgs`, `health`. Leave empty to run all. |
+| `extra` | ❌ | Extra arguments forwarded to `pkg _sync`, `health _sync`, or `external update`. |
+| `--commit` | ❌ | Skip re-adding files and run only git commit/push (`files` sync). |
+
+Exit code is `0` when all selected steps succeed, or `1` if any step fails.

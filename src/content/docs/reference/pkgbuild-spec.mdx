@@ -1,0 +1,52 @@
+---
+title: PKGBUILD & external.yaml Spec
+description: Formal specification of fields, functions, source handlers, external.yaml manifests, and Lark parser limits.
+---
+
+## `PKGBUILD` Fields
+
+| Field | Required | Type | Notes |
+| --- | :---: | --- | --- |
+| `description` | ✅ | `string` | Short human-readable description. |
+| `url` | ✅ | `string` | Project URL (may be `''` for health scripts). |
+| `depends` | ✅ | `array` | Dependencies formatted as `pm:pkg` (omitted prefix defaults to `custom:`). |
+| `source` | ✅ | `array` | Downloadable URLs or git repos exposed via `${sourced[N]}`. |
+| `platform` | ❌ | `string` | Target platform name (defaults to `'linux'`). |
+| `source_on_check` | ❌ | `boolean` | When `true`, fetches `source` before running `check()` / `check_updates()`. |
+| `elevated` | ❌ | `boolean` | Prepends `sudo` (Linux) or `gsudo` (Windows) to `install`, `update`, and `uninstall` (never `check`). |
+| `installed_dependencies` | ❌ | `array` | Side-effect packages installed inside `install()`, counted as `dependencies` unless marked `managed`. |
+| `inverse_depends` | ❌ | `array` | Targets that pull this package as a dependency when this package is `managed`. |
+| `<platform>_depends` | ❌ | `array` | Merged into `depends` when active platform supports `<platform>` (also `*_installed_dependencies`, `*_inverse_depends`). |
+| `_*` | ❌ | `any` | Custom variables (strings, arrays, booleans, numbers) injected into generated scripts. |
+
+## `PKGBUILD` Functions
+
+| Function | Required | Purpose |
+| --- | :---: | --- |
+| `install()` / `install_powershell()` | ✅ | Installs the package or configures the health script. |
+| `uninstall()` / `uninstall_powershell()` | ✅ | Removes the package or unconfigures the health script. |
+| `check()` / `check_powershell()` | ✅ | Exit `0` if installed/configured, non-zero otherwise. |
+| `update()` / `update_powershell()` | ❌ | Runs instead of `install()` when installing an already-installed package with `force=True`. |
+| `check_updates()` / `check_updates_powershell()` | ❌ | Exit `0` when updates are available, non-zero otherwise. |
+| `_*( )` / `_*( )_powershell` | ❌ | Custom helper functions injected before lifecycle execution. |
+
+## `source` Handlers
+
+1. **GitHub Repo URL** (`https://github.com/<user>/<repo>`): Downloads zipball via GitHub API and extracts it.
+2. **Git URL** (`*.git`): Clones repository via `git clone`.
+3. **Tarball** (`*.tar.gz`): Downloads and extracts archive (single root folder is flattened into `${sourced[N]}`).
+4. **Zip** (`*.zip` / `*zipball`): Downloads and extracts archive.
+5. **Direct File** (fallback): Downloads file as-is into cache folder.
+
+## `external.yaml` Manifest
+
+| Field | Required | Validation |
+| --- | :---: | --- |
+| `name` | ✅ | Must match `^[a-zA-Z_-]+$` (ASCII letters, `-`, and `_` only). |
+| `description` | ✅ | Non-empty string describing the repository. |
+
+:::caution[Known Lark Parser & Naming Constraints]
+- **Unbalanced braces `{}`:** Because `PKGBUILD` function bodies are parsed by matching `{ ... }`, unbalanced `{` or `}` inside heredocs or unquoted strings can trigger a `ParseException`.
+- **Forbidden `:` in names:** Package names cannot contain `:`. Folder names under `packages/` or `health/` define the package name, and `get_packages()` stops walking when it encounters the first `PKGBUILD`.
+- **Unexpected symbols:** Any top-level variable or function that is neither an official `PKGBUILD` identifier nor prefixed with `_` is ignored and triggers a warning at execution time.
+:::

@@ -1,0 +1,65 @@
+---
+title: Managing Packages & Review TUI
+description: Declarative package management across native, language, custom, and external repo package managers.
+---
+
+import { Badge, Tabs, TabItem } from '@astrojs/starlight/components';
+import Asciinema from '../../../components/Asciinema.astro';
+
+`archdots` unifies multiple package managers under a single `pkgs:` declaration in `config.yaml` and provides an interactive TUI (`dots pkg review`) to keep your system aligned.
+
+## Package Descriptors
+
+- **`<pm>:<pkg>`** — Explicit manager (`apt:ripgrep`, `pacman:git`, `uv:ruff@3.12`, `npm:typescript`).
+- **`<pkg>`** — Shorthand for `custom:<pkg>` when no `:` is present.
+- **`custom:<repo>/<pkg>`** or **`<repo>/<pkg>`** — Qualified custom package from a specific [external repository](/guides/external-repos/) (useful when two repos define the same package name). Without `<repo>/`, `archdots` searches local packages first, then external repos in declaration order.
+
+## Interactive Review TUI (`dots pkg review`)
+
+<Asciinema src="/casts/review.cast" title="Reviewing unmanaged and pending packages with dots pkg review" rows={18} />
+
+`dots pkg review` opens a 10-row sliding-window TUI over all <Badge text="unmanaged" variant="note" /> and <Badge text="pending" variant="caution" /> packages (<Badge text="registry" variant="default" /> packages are hidden).
+
+| Key | Applies To | Action |
+| --- | --- | --- |
+| `a` | <Badge text="unmanaged" variant="note" /> | **Add** package to `pkgs` in `config.yaml` (<Badge text="managed" variant="success" />). |
+| `u` | <Badge text="unmanaged" variant="note" /> | **Uninstall** package from the system. |
+| `i` | <Badge text="unmanaged" variant="note" /> | **Ignore** package by adding it to `ignored_pkgs`. |
+| `i` | <Badge text="pending" variant="caution" /> | **Install** pending package onto the system. |
+| `r` | <Badge text="pending" variant="caution" /> | **Remove** package declaration from `config.yaml`. |
+| `s` / `j` | Both | **Skip** (move forward). |
+| `k` / `Backspace` | Both | Move **back** to previous row. |
+| `q` | Both | **Quit** (prompts *"Apply partial decisions?"* if any choices were made). |
+
+Decisions are applied in **lowest-to-highest risk order**: 
+  1) update `config.yaml`, 
+  2) install pending packages, 
+  3) uninstall removed packages.
+
+## Package Manager Notes
+
+<Tabs>
+  <TabItem label="apt & deb">
+    - **`apt`:** Reads `/var/lib/apt/extended_states` (with `apt-mark showauto` fallback) and builds a dependency graph using Tarjan SCC cycle detection, excluding base OS (`Essential`, `Protected`, `required`/`important`) and library sections (`libs`, `oldlibs`, `introspection`). On uninstall, `apt-get -s remove` checks for reverse-dependent packages and prompts for manual confirmation if any exist.
+    - **`deb`:** Installs `.deb` packages directly from URLs using the format `name@https://example.com/app.deb`. Downloads with `0644` permissions to avoid `_apt` sandbox warnings, installs via `sudo apt-get install -y`, and is never reported as <Badge text="unmanaged" variant="note" />.
+  </TabItem>
+  <TabItem label="pacman (yay)">
+    - Uses [`yay`](https://github.com/Jguer/yay) as the AUR/pacman helper (`aur_helper`).
+    - Distinguishes user-installed (`-Qe`) from dependency-installed (`-Q`) packages.
+    - During `Custom.uninstall()`, queries `pacman -Qii <dep> | grep 'Required By'` so shared dependencies required by <Badge text="managed" variant="success" /> pacman packages are never removed.
+  </TabItem>
+  <TabItem label="uv & npm">
+    - **`uv`:** Manages Python tools via [`uv tool`](https://docs.astral.sh/uv/concepts/tools/). Supports pinning Python versions with `@` (e.g., `ruff@3.12`) and installs tools one per invocation so CLI arguments never collide.
+    - **`npm`:** Manages global `npm -g` packages and excludes bundled system tools (`npm`, `corepack`, `node-gyp`, `nopt`, `semver`) from <Badge text="unmanaged" variant="note" /> lists.
+  </TabItem>
+  <TabItem label="Windows (Scoop & WinGet)">
+    - **[Scoop](https://scoop.sh/):** Supports `bucket/package` notation (e.g., `extras/obsidian`) and automatically adds missing buckets before installing.
+    - **[WinGet](https://learn.microsoft.com/en-us/windows/package-manager/winget/):** Resolves package Names ↔ IDs via `Get-WinGetPackage` and installs/uninstalls non-interactively.
+  </TabItem>
+</Tabs>
+
+## Syncing & Ignoring Packages
+
+- Run `dots sync pkgs` to install pending packages. If one package manager fails, `archdots` continues with the remaining managers, refreshes `PATH` after each step, and exits with status `1` at the end.
+- Custom packages **obscure** packages with the same name in other managers (`dots sync pkgs` prints a warning when this happens).
+- Use `ignored_pkgs` in `config.yaml` with exact names, `glob:<pattern>`, or `re:<regex>` to keep unwanted packages out of <Badge text="unmanaged" variant="note" /> and <Badge text="pending" variant="caution" />.

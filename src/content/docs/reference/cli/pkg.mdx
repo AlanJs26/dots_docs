@@ -1,0 +1,73 @@
+---
+title: "CLI: dots pkg"
+description: Reference for dots pkg subcommands and review TUI keybindings.
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Subcommands
+
+### `dots pkg list`
+```sh
+dots pkg list [-s installed|pending|custom|unmanaged|dependencies] [--filter pm...]
+```
+Lists packages by state (default: `installed`). Supports filtering by one or more package managers with `--filter` (`apt`, `pacman`, `uv`, `npm`, `scoop`, `winget`, `custom`, `deb`).
+
+### `dots pkg install`
+```sh
+dots pkg install <package...> [-y|--yes]
+```
+Installs one or more packages (and their `depends` / `inverse_depends`) regardless of whether they are declared in `config.yaml`. Runs `update()` if a custom package is already installed and defines it.
+
+### `dots pkg uninstall`
+```sh
+dots pkg uninstall <package...> [-y|--yes]
+```
+Uninstalls one or more packages from the system and optionally removes them from `pkgs` in `config.yaml`.
+
+### `dots pkg review`
+```sh
+dots pkg review
+```
+Opens the interactive TUI for <Badge text="unmanaged" variant="note" /> and <Badge text="pending" variant="caution" /> packages.
+
+| Key | Context | Action |
+| --- | --- | --- |
+| `a` | <Badge text="unmanaged" variant="note" /> | Add to `pkgs` (<Badge text="managed" variant="success" />) |
+| `u` | <Badge text="unmanaged" variant="note" /> | Uninstall from system |
+| `i` | <Badge text="unmanaged" variant="note" /> | Ignore (`ignored_pkgs`) |
+| `i` | <Badge text="pending" variant="caution" /> | Install onto system |
+| `r` | <Badge text="pending" variant="caution" /> | Remove from `config.yaml` |
+| `s` / `j` / `↓` | Any | Skip / Next |
+| `k` / `Backspace` / `↑` | Any | Previous |
+| `q` | Any | Quit (prompts to apply partial decisions) |
+
+### `dots pkg new`
+```sh
+dots pkg new [name] [description] [--url URL] [--platform linux|windows] [--depends DEP...] [--sources URL...] [--managed] [--no-edit] [-y]
+```
+Generates a new custom `PKGBUILD` from template under `~/.config/archdots/packages/<name>/`.
+
+### `dots pkg edit`
+```sh
+dots pkg edit [name]
+```
+Opens a custom package's `PKGBUILD` in your configured editor.
+
+### `dots pkg delete`
+```sh
+dots pkg delete [name...] [-y|--yes]
+```
+Uninstalls (if installed), deletes the custom package directory, and removes it from `config.yaml`.
+
+### `dots pkg info`
+```sh
+dots pkg info [name]
+```
+Displays metadata, dependencies, `installed_dependencies`, `inverse_depends`, defined functions, and current status.
+
+### `dots pkg check_updates`
+```sh
+dots pkg check_updates [name...] [--verbose]
+```
+Runs `check_updates()` on installed custom packages. Exits `0` if updates exist, or `1` otherwise.

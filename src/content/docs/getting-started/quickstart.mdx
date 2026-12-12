@@ -1,0 +1,75 @@
+---
+title: Quick Start
+description: Set up a new machine from an existing remote repository or initialize archdots from scratch.
+---
+
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+import Asciinema from '../../../components/Asciinema.astro';
+
+Once `dots` is installed, run `dots init` to install bootstrap dependencies and initialize your dotfiles repository.
+
+<Asciinema src="/casts/init.cast" title="Interactive dots init with remote repository & SSH setup" rows={20} />
+
+### Bootstrap dependencies
+
+Below are a list of the bootstrap dependencies installed by operating system.
+
+<Tabs>
+<TabItem label="Linux">
+- chezmoi
+</TabItem>
+<TabItem label="Windows">
+- chezmoi
+- gsudo
+- scoop
+- chco
+</TabItem>
+</Tabs>
+
+## Choose Your Setup Mode
+
+<Tabs>
+  <TabItem label="New Machine (Clone Remote)">
+    <Steps>
+      1. Run `dots init` (or pass `--remote <url>` directly).
+      2. Accept installing missing default packages (`chezmoi`, etc.).
+      3. Answer `n` (default) to *"initialize chezmoi from scratch?"* and enter your dotfiles repository URL (HTTPS or SSH).
+      4. For network remotes, `dots init` offers an **SSH authentication helper**:
+         - **Use GitHub CLI (`gh`):** Automatically installs the bundled optional `gh` package for your OS and runs `gh auth login -p ssh`.
+         - **Manual (`ssh-keygen`):** Generates `~/.ssh/id_ed25519`, displays the public key in your terminal, and waits for confirmation.
+         - **Skip:** Proceeds directly if your key is already configured or the repo is public.
+      5. Review `--dry-run --verbose` (optional) and confirm `chezmoi init --apply --force`. If `~/.config/archdots` already holds custom files, it is backed up to `~/.config/archdots.bak` first.
+    </Steps>
+  </TabItem>
+  <TabItem label="Start from Scratch">
+    <Steps>
+      1. Run `dots init --from-scratch` (or answer `y` to *"initialize chezmoi from scratch?"*).
+      2. Confirm copying the built-in `chezmoi_template/` (which creates `~/.config/archdots/config.yaml` and links `~/.config/archdots`).
+      3. `dots init` initializes the `main` branch, commits `:tada: Init chezmoi` (using a fallback identity `archdots@localhost` if git `user.name`/`user.email` are unset), and optionally pushes to a remote `origin`.
+    </Steps>
+  </TabItem>
+</Tabs>
+
+:::note[Re-running dots init]
+If `~/.local/share/chezmoi` already has configured git remotes, `dots init` preserves them and will not overwrite your `config.yaml`.\
+Set `default_packages: false` in `config.yaml` to skip checking default packages.
+:::
+
+## Post-Setup Health Check & Next Steps
+
+At the end of `dots init`, `archdots` runs an automatic diagnostic summary:
+- Checks essential terminal tools: `git`, `curl`, `chezmoi`, and a terminal editor (`$EDITOR`, `$VISUAL`, `nvim`, `vim`, `nano`, etc.).
+- Counts **pending packages**, **unconfigured health scripts**, and **unmanaged packages**, suggesting `dots sync` or `dots pkg review`.
+
+<Steps>
+  1. Inspect your system overview:
+     ```sh
+     dots status
+     ```
+  2. Synchronize files, external repos, packages, and health scripts:
+     ```sh
+     dots sync
+     ```
+</Steps>
+
+External resources: [GitHub CLI (`gh`)](https://cli.github.com/) · [GitHub SSH Keys Docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)

@@ -1,0 +1,62 @@
+---
+title: Installation
+description: Zero-dependency bootstrap scripts for Linux and Windows, plus manual development setup.
+---
+
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+
+`archdots` requires a python installation to work, but if there is none the bootstrap scripts install [uv](https://docs.astral.sh/uv/getting-started/installation/) automatically and install `dots` as an isolated `uv tool`.
+
+## Bootstrap Install
+
+<Tabs>
+  <TabItem label="Linux (sh)">
+    Install `dots` only:
+    ```sh
+    curl -fsSL https://raw.githubusercontent.com/AlanJs26/dots/main/install.sh | sh
+    ```
+
+    Install `dots` and launch `dots init` immediately (keeps interactive prompts attached to `/dev/tty`):
+    ```sh
+    curl -fsSL https://raw.githubusercontent.com/AlanJs26/dots/main/install.sh | sh -s -- --run-init
+    ```
+
+    Optional flags supported by `install.sh`:
+    - `--run-init`: Runs `dots init` right after installation.
+    - `--repo-zip-url <url>`: Override the source tarball URL (useful for forks or local mirrors).
+  </TabItem>
+  <TabItem label="Windows (PowerShell)">
+    Install `dots` only:
+    ```powershell
+    irm https://raw.githubusercontent.com/AlanJs26/dots/main/install.ps1 | iex
+    ```
+
+    Install `dots` and run `dots init` (also ensures `git` via `winget` if missing):
+    ```powershell
+    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/AlanJs26/dots/main/install.ps1))) -RunInit
+    ```
+
+    Optional parameters: `-RunInit`, `-NonInteractive`, `-RepoZipUrl <url>`.
+  </TabItem>
+  <TabItem label="Development (Editable)">
+    <Steps>
+      1. Clone the repository and sync dependencies with `uv`:
+         ```sh
+         git clone https://github.com/AlanJs26/dots.git
+         cd dots
+         uv sync
+         ```
+      2. Run the CLI from source via `runner.py`:
+         ```sh
+         uv run runner.py --help
+         ```
+      3. Or install globally in editable mode (`pip install -e .` / `uv tool install --editable .`).
+    </Steps>
+  </TabItem>
+</Tabs>
+
+:::tip[Refreshing PATH after bootstrap]
+If `dots` is not immediately found in your current shell after installation, open a new terminal or run `uv tool run dots --help`. Ensure `~/.local/bin` is on your `PATH`.
+:::
+
+For details on the underlying dotfile engine, see the [chezmoi installation guide](https://www.chezmoi.io/install/).

@@ -1,0 +1,125 @@
+---
+// Execution order pipeline for `dots sync`
+import ArrowIcon from './ArrowIcon.astro';
+
+const steps = [
+	{ num: '01', name: 'files', desc: 'chezmoi re-add + commit/push' },
+	{ num: '02', name: 'external', desc: 'if external: configured' },
+	{ num: '03', name: 'pkgs', desc: 'install pending + review' },
+	{ num: '04', name: 'health', desc: 'configure managed health' },
+];
+---
+
+<figure class="ad-sf not-content">
+	<div class="ad-sf-track">
+		{
+			steps.map((step, i) => (
+				<>
+					<div class="ad-sf-node">
+						<div class="ad-sf-top">
+							<span class="ad-sf-num">{step.num}</span>
+							<span class="ad-sf-name">{step.name}</span>
+						</div>
+						<div class="ad-sf-desc">{step.desc}</div>
+					</div>
+					{i < steps.length - 1 && (
+						<span class="ad-sf-arrow" aria-hidden="true">
+							<ArrowIcon size={16} />
+						</span>
+					)}
+				</>
+			))
+		}
+	</div>
+	<figcaption class="ad-sf-caption">
+		Execution order of a full <code>dots sync</code>
+	</figcaption>
+</figure>
+
+<style>
+	.ad-sf {
+		margin: 1.5rem 0;
+		padding: 1.15rem;
+		border: 1px solid var(--ad-border, rgba(255, 255, 255, 0.09));
+		border-radius: 0.75rem;
+		background: var(--ad-surface, #121216);
+	}
+
+	.ad-sf-track {
+		display: flex;
+		align-items: stretch;
+		gap: 0.45rem;
+	}
+
+	.ad-sf-node {
+		flex: 1 1 0;
+		min-width: 0;
+		padding: 0.75rem 0.8rem;
+		border-radius: 0.55rem;
+		border: 1px solid var(--ad-border-strong, rgba(255, 255, 255, 0.14));
+		background: var(--sl-color-bg, #09090b);
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.ad-sf-top {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.ad-sf-num {
+		font-family: var(--sl-font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		color: var(--ad-accent, #38bdf8);
+		background: var(--ad-accent-soft, rgba(56, 189, 248, 0.12));
+		padding: 0.08rem 0.36rem;
+		border-radius: 0.3rem;
+	}
+
+	.ad-sf-name {
+		font-family: var(--sl-font-mono);
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: var(--ad-heading-color, #fafafa);
+	}
+
+	.ad-sf-desc {
+		font-size: 0.78rem;
+		line-height: 1.4;
+		color: var(--ad-muted, #a1a1aa);
+	}
+
+	.ad-sf-arrow {
+		display: flex;
+		align-items: center;
+		color: var(--sl-color-gray-3, #71717a);
+		flex-shrink: 0;
+	}
+
+	.ad-sf-caption {
+		margin-top: 0.85rem;
+		text-align: center;
+		font-family: var(--sl-font-mono);
+		font-size: 0.76rem;
+		color: var(--sl-color-gray-3, #71717a);
+	}
+
+	.ad-sf-caption code {
+		font-family: inherit;
+		color: var(--ad-heading-color, #fafafa);
+	}
+
+	@media (max-width: 48rem) {
+		.ad-sf-track {
+			flex-direction: column;
+		}
+
+		.ad-sf-arrow {
+			justify-content: center;
+			transform: rotate(90deg);
+		}
+	}
+</style>

@@ -1,0 +1,1621 @@
+---
+import 'asciinema-player/dist/bundle/asciinema-player.css';
+import ArrowIcon from './ArrowIcon.astro';
+
+const terminalTabs = [
+	{
+		id: 'overview',
+		label: 'Overview',
+		cmd: 'dots status && dots sync',
+		src: '/casts/overview.cast',
+	},
+	{
+		id: 'init',
+		label: 'Init',
+		cmd: 'dots init',
+		src: '/casts/init.cast',
+	},
+	{
+		id: 'files',
+		label: 'Dotfiles',
+		cmd: 'dots file list && dots sync files',
+		src: '/casts/files.cast',
+	},
+	{
+		id: 'review',
+		label: 'Review TUI',
+		cmd: 'dots pkg review',
+		src: '/casts/review.cast',
+	},
+];
+---
+
+<div class="ad-landing not-content">
+	<!-- 1. Atmospheric Split Hero + Full-Width Install Bar -->
+	<section class="ad-hero">
+		<div class="ad-hero-bg" aria-hidden="true">
+			<canvas class="ad-hero-canvas" data-hero-canvas></canvas>
+			<div class="ad-hero-glow"></div>
+		</div>
+
+		<div class="ad-container ad-hero-inner">
+			<div class="ad-hero-grid">
+				<div class="ad-hero-copy">
+					<div class="ad-eyebrow-pill ad-enter" style="--d: 0ms">
+						<span class="ad-status-dot" aria-hidden="true"></span>
+						<span>ARCHDOTS // LINUX &amp; WINDOWS CLI</span>
+					</div>
+
+					<h1 class="ad-hero-title ad-enter" style="--d: 70ms">
+						Replicate your <span class="ad-accent-text">entire workstation.</span>
+					</h1>
+
+					<p class="ad-hero-subtitle ad-enter" style="--d: 140ms">
+						Declarative dotfiles via <code>chezmoi</code>, native &amp; language package
+						managers, custom PKGBUILDs, and post-setup scripts across
+						<strong>Linux</strong> and <strong>Windows</strong>&mdash;all synced from one Git
+						repository.
+					</p>
+
+					<!-- Cross-Platform Support Strip -->
+					<div class="ad-platforms ad-enter" style="--d: 190ms">
+						<div class="ad-platform-pill">
+							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<polyline points="4 17 10 11 4 5"></polyline>
+								<line x1="12" y1="19" x2="20" y2="19"></line>
+							</svg>
+							<span class="ad-plat-os">Linux</span>
+							<span class="ad-plat-list">Arch &middot; Ubuntu &middot; Debian &middot; Fedora</span>
+						</div>
+						<div class="ad-platform-pill">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<rect x="3" y="3" width="8" height="8" rx="1"></rect>
+								<rect x="13" y="3" width="8" height="8" rx="1"></rect>
+								<rect x="3" y="13" width="8" height="8" rx="1"></rect>
+								<rect x="13" y="13" width="8" height="8" rx="1"></rect>
+							</svg>
+							<span class="ad-plat-os">Windows</span>
+							<span class="ad-plat-list">WinGet &middot; Scoop &middot; Git Bash</span>
+						</div>
+					</div>
+
+					<div class="ad-hero-actions ad-enter" style="--d: 240ms">
+						<a href="/getting-started/introduction/" class="ad-btn ad-btn-primary">
+							<span>Get Started</span>
+							<ArrowIcon size={16} />
+						</a>
+						<a href="/reference/cli/core/" class="ad-btn ad-btn-secondary">
+							<span>CLI Reference</span>
+						</a>
+						<a
+							href="https://github.com/AlanJs26/dots"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="ad-btn ad-btn-ghost"
+						>
+							<span>GitHub</span>
+							<ArrowIcon direction="up-right" size={15} />
+						</a>
+					</div>
+				</div>
+
+				<!-- Right Column: Autoplay Terminal Showcase -->
+				<div class="ad-hero-showcase ad-enter" style="--d: 160ms">
+					<div class="ad-showcase-controls">
+						<div class="ad-term-tabs" role="tablist" aria-label="Terminal demos">
+							{
+								terminalTabs.map((tab, idx) => (
+									<button
+										type="button"
+										class={`ad-term-tab ${idx === 0 ? 'is-active' : ''}`}
+										role="tab"
+										aria-selected={idx === 0 ? 'true' : 'false'}
+										data-term-tab={tab.id}
+										data-term-cmd={tab.cmd}
+									>
+										{tab.label}
+									</button>
+								))
+							}
+						</div>
+					</div>
+
+					<div class="ad-term-stage">
+						<div class="ad-term-backdrop" aria-hidden="true"></div>
+						<div class="ad-term-window">
+							<div class="ad-term-chrome">
+								<span class="ad-chrome-dots" aria-hidden="true">
+									<i class="dot-red"></i>
+									<i class="dot-amber"></i>
+									<i class="dot-green"></i>
+								</span>
+								<span class="ad-chrome-cmd" data-active-term-cmd>{terminalTabs[0].cmd}</span>
+								<span class="ad-live-badge" aria-hidden="true">LIVE</span>
+							</div>
+
+							<div class="ad-term-panels">
+								{
+									terminalTabs.map((tab, idx) => (
+										<div
+											class={`ad-term-panel ${idx === 0 ? 'is-active' : ''}`}
+											role="tabpanel"
+											hidden={idx !== 0}
+											data-term-panel={tab.id}
+										>
+											<div
+												class="ad-hero-cast-mount"
+												data-hero-cast={tab.src}
+												data-cast-id={tab.id}
+											></div>
+										</div>
+									))
+								}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Full-Width Install Command Box Below Hero & Asciinema -->
+			<div class="ad-install-wrap ad-enter" style="--d: 290ms">
+				<div class="ad-install-box" data-install-box>
+					<div class="ad-install-header">
+						<div class="ad-install-meta">
+							<span class="ad-install-eyebrow">QUICK INSTALL</span>
+							<div class="ad-os-tabs" role="tablist" aria-label="Operating system">
+								<button
+									type="button"
+									class="ad-os-tab is-active"
+									role="tab"
+									aria-selected="true"
+									data-os="unix"
+									data-cmd="curl -fsSL https://raw.githubusercontent.com/AlanJs26/dots/main/install.sh | sh -s -- --run-init"
+								>
+									Linux (Bash)
+								</button>
+								<button
+									type="button"
+									class="ad-os-tab"
+									role="tab"
+									aria-selected="false"
+									data-os="windows"
+									data-cmd="irm https://raw.githubusercontent.com/AlanJs26/dots/main/install.ps1 | iex"
+								>
+									Windows (PowerShell)
+								</button>
+							</div>
+						</div>
+						<button type="button" class="ad-copy-btn" data-copy-btn aria-label="Copy install command">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+								<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+							</svg>
+							<span data-copy-label>Copy</span>
+						</button>
+					</div>
+					<div class="ad-install-code-row">
+						<span class="ad-prompt-char" aria-hidden="true">$</span>
+						<code class="ad-install-cmd" data-install-cmd>curl -fsSL https://raw.githubusercontent.com/AlanJs26/dots/main/install.sh | sh -s -- --run-init</code>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 2. Monospace-Eyebrow Spec Strip -->
+	<section class="ad-spec-section ad-reveal">
+		<div class="ad-container">
+			<div class="ad-spec-grid">
+				<div class="ad-spec-item">
+					<span class="ad-spec-value">07</span>
+					<span class="ad-spec-label">PACKAGE MANAGERS</span>
+					<p class="ad-spec-desc">pacman, apt, deb, uv, npm, winget &amp; scoop</p>
+				</div>
+				<div class="ad-spec-item">
+					<span class="ad-spec-value">06</span>
+					<span class="ad-spec-label">LIFECYCLE STATES</span>
+					<p class="ad-spec-desc">managed, unmanaged, pending, deps, registry, ignored</p>
+				</div>
+				<div class="ad-spec-item">
+					<span class="ad-spec-value">02</span>
+					<span class="ad-spec-label">OS FAMILIES</span>
+					<p class="ad-spec-desc">First-class Linux &amp; Windows automation</p>
+				</div>
+				<div class="ad-spec-item">
+					<span class="ad-spec-value">&infin;</span>
+					<span class="ad-spec-label">CUSTOM PKGBUILDS</span>
+					<p class="ad-spec-desc">Lark-parsed scripts &amp; external Git repos</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 3. Core Pillars Bento Grid -->
+	<section class="ad-pillars-section">
+		<div class="ad-container">
+			<div class="ad-section-head ad-reveal">
+				<span class="ad-eyebrow">ARCHITECTURE // FOUR PILLARS</span>
+				<h2 class="ad-section-title">Everything your machine needs, declaratively tracked.</h2>
+			</div>
+
+			<div class="ad-bento-grid">
+				<a href="/guides/dotfiles/" class="ad-bento-card ad-reveal">
+					<div class="ad-card-top">
+						<span class="ad-card-tag">01 // DOTFILES</span>
+						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
+					</div>
+					<h3>Declarative Dotfiles</h3>
+					<p>
+						Built on top of <strong>chezmoi</strong> with anti-umask diff filtering, parallel
+						re-add sync, and zero-friction template &amp; symlink orchestration.
+					</p>
+					<div class="ad-card-cmds">
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots file list --tree</code></span>
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots file diff</code></span>
+					</div>
+				</a>
+
+				<a href="/guides/packages/" class="ad-bento-card ad-reveal">
+					<div class="ad-card-top">
+						<span class="ad-card-tag">02 // PACKAGES</span>
+						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
+					</div>
+					<h3>Multi-Manager Packages</h3>
+					<p>
+						Track system and language tooling across Linux &amp; Windows managers under one
+						lockstep state machine, plus a live interactive review TUI.
+					</p>
+					<div class="ad-card-cmds">
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots pkg review</code></span>
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots pkg install custom:typst</code></span>
+					</div>
+				</a>
+
+				<a href="/guides/custom-packages/" class="ad-bento-card ad-reveal">
+					<div class="ad-card-top">
+						<span class="ad-card-tag">03 // PKGBUILDS &amp; HEALTH</span>
+						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
+					</div>
+					<h3>Custom PKGBUILDs &amp; Health</h3>
+					<p>
+						Author portable, Lark-parsed scripts with <code>install()</code>,
+						<code>check()</code>, <code>update()</code>, and dependency graphs for custom builds
+						and post-install OS tweaks.
+					</p>
+					<div class="ad-card-cmds">
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots health check</code></span>
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots pkg update</code></span>
+					</div>
+				</a>
+
+				<a href="/guides/external-repos/" class="ad-bento-card ad-reveal">
+					<div class="ad-card-top">
+						<span class="ad-card-tag">04 // EXTERNAL &amp; CLI</span>
+						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
+					</div>
+					<h3>External Repos &amp; Extensible CLI</h3>
+					<p>
+						Share modular <code>packages/</code>, <code>health/</code>, and custom Python
+						<code>commands/</code> across machines with pinned Git commits and filtering.
+					</p>
+					<div class="ad-card-cmds">
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots external add &lt;url&gt;</code></span>
+						<span class="ad-cmd-chip"><span class="ad-cmd-prompt">$</span><code>dots sync</code></span>
+					</div>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!-- 4. 3-Step Workflow Showcase Card -->
+	<section class="ad-workflow-section">
+		<div class="ad-container">
+			<div class="ad-workflow-card ad-reveal">
+				<div class="ad-workflow-header">
+					<div>
+						<span class="ad-eyebrow">WORKFLOW // 3 STEPS</span>
+						<h2 class="ad-workflow-title">From fresh OS to configured workstation.</h2>
+					</div>
+					<a href="/getting-started/quickstart/" class="ad-btn ad-btn-secondary">
+						<span>Read the Quick Start</span>
+						<ArrowIcon size={16} />
+					</a>
+				</div>
+
+				<div class="ad-workflow-steps">
+					<div class="ad-step-item">
+						<div class="ad-step-num">01</div>
+						<h3>Bootstrap</h3>
+						<p>
+							Install <code>dots</code>, pull your dotfiles repository, authenticate SSH via GitHub
+							CLI, and check essential tooling on Linux or Windows.
+						</p>
+						<code class="ad-step-cmd">dots init</code>
+					</div>
+
+					<div class="ad-step-item">
+						<div class="ad-step-num">02</div>
+						<h3>Replicate</h3>
+						<p>
+							Topologically resolve dependencies and install pending native packages, custom
+							PKGBUILDs, and post-setup health scripts in one pass.
+						</p>
+						<code class="ad-step-cmd">dots sync</code>
+					</div>
+
+					<div class="ad-step-item">
+						<div class="ad-step-num">03</div>
+						<h3>Stay in Sync</h3>
+						<p>
+							Audit newly installed packages interactively, re-add modified dotfiles, and push
+							reproducible state updates back to Git.
+						</p>
+						<code class="ad-step-cmd">dots pkg review</code>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 5. Minimal Technical Footer -->
+	<footer class="ad-footer">
+		<div class="ad-container ad-footer-inner">
+			<div class="ad-footer-brand">
+				<div class="ad-footer-logo-row">
+					<svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+						<rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#0d0d10" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.25"/>
+						<path d="M11.5 6.5L6.5 14L11.5 21.5" stroke="#f4f4f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+						<path d="M14.5 8.5L21 20.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+						<circle cx="15" cy="15.5" r="1.75" fill="#38bdf8"/>
+						<circle cx="12.5" cy="20" r="1.5" fill="#34d399"/>
+					</svg>
+					<span class="ad-footer-name">archdots</span>
+				</div>
+				<p class="ad-footer-tagline">
+					Cross-platform declarative dotfiles, package orchestration, custom PKGBUILDs, and health
+					automation for Linux &amp; Windows.
+				</p>
+			</div>
+
+			<div class="ad-footer-cols">
+				<div class="ad-footer-col">
+					<h4>Documentation</h4>
+					<a href="/getting-started/introduction/">Introduction</a>
+					<a href="/getting-started/installation/">Installation</a>
+					<a href="/getting-started/quickstart/">Quick Start</a>
+					<a href="/concepts/states/">Package States</a>
+				</div>
+				<div class="ad-footer-col">
+					<h4>Reference</h4>
+					<a href="/reference/configuration/">config.yaml</a>
+					<a href="/reference/pkgbuild-spec/">PKGBUILD Spec</a>
+					<a href="/reference/cli/core/">CLI: Core &amp; Sync</a>
+					<a href="/reference/cli/pkg/">CLI: dots pkg</a>
+				</div>
+				<div class="ad-footer-col">
+					<h4>Project</h4>
+					<a href="/guides/custom-commands/">Custom Commands</a>
+					<a href="/contributing/development/">Development &amp; Tests</a>
+					<a href="https://github.com/AlanJs26/dots" target="_blank" rel="noopener noreferrer">
+						GitHub Repository
+					</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="ad-container ad-footer-bottom">
+			<span>ARCHDOTS // LINUX &amp; WINDOWS</span>
+			<span>CHEZMOI &bull; LARK &bull; RICH &bull; UV</span>
+		</div>
+	</footer>
+</div>
+
+<script>
+	import * as AsciinemaPlayer from 'asciinema-player';
+
+	function initLandingInteractions() {
+		const root = document.querySelector<HTMLElement>('.ad-landing');
+		if (!root || root.dataset.initialized === 'true') return;
+		root.dataset.initialized = 'true';
+
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		// 1. Install OS Toggle & Copy Button
+		const osTabs = root.querySelectorAll<HTMLButtonElement>('.ad-os-tab');
+		const cmdDisplay = root.querySelector<HTMLElement>('[data-install-cmd]');
+		const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-btn]');
+		const copyLabel = root.querySelector<HTMLElement>('[data-copy-label]');
+
+		osTabs.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				osTabs.forEach((b) => {
+					b.classList.remove('is-active');
+					b.setAttribute('aria-selected', 'false');
+				});
+				btn.classList.add('is-active');
+				btn.setAttribute('aria-selected', 'true');
+				if (cmdDisplay && btn.dataset.cmd) {
+					cmdDisplay.textContent = btn.dataset.cmd;
+				}
+			});
+		});
+
+		copyBtn?.addEventListener('click', async () => {
+			const text = cmdDisplay?.textContent?.trim();
+			if (!text || !copyLabel) return;
+			try {
+				await navigator.clipboard.writeText(text);
+				copyLabel.textContent = 'Copied!';
+				copyBtn.classList.add('is-copied');
+				setTimeout(() => {
+					copyLabel.textContent = 'Copy';
+					copyBtn.classList.remove('is-copied');
+				}, 1800);
+			} catch {
+				copyLabel.textContent = 'Select & Copy';
+			}
+		});
+
+		// 2. Hero Terminal Tabs with Autoplay + Lazy Asciinema Mounting
+		type CastPlayer = ReturnType<typeof AsciinemaPlayer.create>;
+		const players = new Map<string, CastPlayer>();
+
+		function mountCastInPanel(panel: HTMLElement): CastPlayer | undefined {
+			const mountEl = panel.querySelector<HTMLElement>('.ad-hero-cast-mount');
+			if (!mountEl) return undefined;
+			const castId = mountEl.dataset.castId || '';
+			if (mountEl.dataset.mounted === 'true') {
+				return players.get(castId);
+			}
+			const src = mountEl.dataset.heroCast;
+			if (!src) return undefined;
+			mountEl.dataset.mounted = 'true';
+			const player = AsciinemaPlayer.create(src, mountEl, {
+				cols: 92,
+				rows: 22,
+				autoPlay: true,
+				loop: true,
+				idleTimeLimit: 2,
+				fit: 'width',
+			});
+			players.set(castId, player);
+			return player;
+		}
+
+		// Mount initial active panel immediately while visible
+		const initialPanel = root.querySelector<HTMLElement>('.ad-term-panel.is-active');
+		if (initialPanel) {
+			mountCastInPanel(initialPanel);
+		}
+
+		const termTabs = root.querySelectorAll<HTMLButtonElement>('[data-term-tab]');
+		const termPanels = root.querySelectorAll<HTMLElement>('[data-term-panel]');
+		const activeCmdEl = root.querySelector<HTMLElement>('[data-active-term-cmd]');
+
+		termTabs.forEach((tab) => {
+			tab.addEventListener('click', () => {
+				const targetId = tab.dataset.termTab;
+				if (!targetId) return;
+
+				termTabs.forEach((t) => {
+					const active = t.dataset.termTab === targetId;
+					t.classList.toggle('is-active', active);
+					t.setAttribute('aria-selected', String(active));
+				});
+
+				if (activeCmdEl && tab.dataset.termCmd) {
+					activeCmdEl.textContent = tab.dataset.termCmd;
+				}
+
+				termPanels.forEach((panel) => {
+					const panelId = panel.dataset.termPanel || '';
+					const isTarget = panelId === targetId;
+					panel.classList.toggle('is-active', isTarget);
+					panel.hidden = !isTarget;
+					if (isTarget) {
+						const player = mountCastInPanel(panel);
+						player?.play?.();
+					} else {
+						players.get(panelId)?.pause?.();
+					}
+				});
+			});
+		});
+
+		// 3. Bento Card Pointer Spotlight
+		const bentoCards = root.querySelectorAll<HTMLElement>('.ad-bento-card');
+		bentoCards.forEach((card) => {
+			card.addEventListener('pointermove', (e) => {
+				const rect = card.getBoundingClientRect();
+				card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+				card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+			});
+		});
+
+		// 4. Scroll Reveal Animations
+		const reveals = root.querySelectorAll<HTMLElement>('.ad-reveal');
+		if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+			reveals.forEach((el) => el.classList.add('is-visible'));
+		} else {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							entry.target.classList.add('is-visible');
+							observer.unobserve(entry.target);
+						}
+					});
+				},
+				{ threshold: 0.12 }
+			);
+			reveals.forEach((el) => observer.observe(el));
+		}
+
+		// 5. Reactive Declarative Dot-Matrix Hero Canvas
+		const canvas = root.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+		const heroEl = root.querySelector<HTMLElement>('.ad-hero');
+		if (canvas && heroEl) {
+			const ctx = canvas.getContext('2d');
+			if (ctx) {
+				let width = 0;
+				let height = 0;
+				const spacing = 26;
+				let pointerX = -9999;
+				let pointerY = -9999;
+				let rafId = 0;
+
+				const resizeCanvas = () => {
+					const dpr = Math.min(window.devicePixelRatio || 1, 2);
+					const rect = heroEl.getBoundingClientRect();
+					width = rect.width;
+					height = rect.height;
+					canvas.width = Math.max(1, Math.floor(width * dpr));
+					canvas.height = Math.max(1, Math.floor(height * dpr));
+					ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+				};
+
+				heroEl.addEventListener('pointermove', (e) => {
+					const rect = heroEl.getBoundingClientRect();
+					pointerX = e.clientX - rect.left;
+					pointerY = e.clientY - rect.top;
+				});
+
+				heroEl.addEventListener('pointerleave', () => {
+					pointerX = -9999;
+					pointerY = -9999;
+				});
+
+				const drawFrame = (now: number) => {
+					ctx.clearRect(0, 0, width, height);
+					const isLight = document.documentElement.dataset.theme === 'light';
+					const t = now * 0.0014;
+
+					// Ambient sync wave origin moving gently across hero
+					const waveX = width * (0.5 + 0.25 * Math.cos(t * 0.45));
+					const waveY = height * (0.42 + 0.16 * Math.sin(t * 0.6));
+					const waveRadius = ((t * 110) % (Math.max(width, 600) * 0.75));
+
+					for (let x = spacing * 0.5; x < width; x += spacing) {
+						for (let y = spacing * 0.5; y < height; y += spacing) {
+							// Fade edges subtly
+							const nx = (x - width * 0.5) / (width * 0.6 || 1);
+							const ny = (y - height * 0.42) / (height * 0.65 || 1);
+							const edgeFade = Math.max(0, 1 - (nx * nx + ny * ny) * 0.85);
+							if (edgeFade <= 0.02) continue;
+
+							const dxP = x - pointerX;
+							const dyP = y - pointerY;
+							const distP = Math.hypot(dxP, dyP);
+							const pointerGlow = distP < 165 ? Math.pow(1 - distP / 165, 1.6) : 0;
+
+							const distW = Math.hypot(x - waveX, y - waveY);
+							const ringDist = Math.abs(distW - waveRadius);
+							const waveGlow = ringDist < 55 ? (1 - ringDist / 55) * 0.55 : 0;
+
+							const energy = Math.min(1, pointerGlow + waveGlow);
+							const radius = 1 + energy * 1.65;
+
+							if (energy > 0.08) {
+								ctx.fillStyle = isLight
+									? `rgba(2, 132, 199, ${(0.18 + energy * 0.55) * edgeFade})`
+									: `rgba(56, 189, 248, ${(0.16 + energy * 0.72) * edgeFade})`;
+							} else {
+								ctx.fillStyle = isLight
+									? `rgba(9, 9, 11, ${0.11 * edgeFade})`
+									: `rgba(255, 255, 255, ${0.11 * edgeFade})`;
+							}
+
+							ctx.beginPath();
+							ctx.arc(x, y, radius, 0, Math.PI * 2);
+							ctx.fill();
+						}
+					}
+
+					if (!prefersReducedMotion) {
+						rafId = requestAnimationFrame(drawFrame);
+					}
+				};
+
+				resizeCanvas();
+				if ('ResizeObserver' in window) {
+					new ResizeObserver(resizeCanvas).observe(heroEl);
+				} else {
+					window.addEventListener('resize', resizeCanvas);
+				}
+
+				if (prefersReducedMotion) {
+					drawFrame(0);
+				} else {
+					rafId = requestAnimationFrame(drawFrame);
+				}
+
+				document.addEventListener(
+					'astro:before-swap',
+					() => cancelAnimationFrame(rafId),
+					{ once: true }
+				);
+			}
+		}
+	}
+
+	initLandingInteractions();
+	document.addEventListener('astro:after-swap', initLandingInteractions);
+</script>
+
+<style>
+	.ad-landing {
+		width: 100%;
+		color: var(--sl-color-text);
+		font-family: var(--sl-font);
+	}
+
+	.ad-container {
+		width: 100%;
+		max-width: 78rem;
+		margin-inline: auto;
+		padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+	}
+
+	.ad-eyebrow,
+	.ad-eyebrow-pill,
+	.ad-spec-label,
+	.ad-card-tag,
+	.ad-step-num,
+	.ad-install-eyebrow {
+		font-family: var(--sl-font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+	}
+
+	.ad-eyebrow {
+		display: block;
+		color: var(--ad-accent);
+		margin-bottom: 0.65rem;
+	}
+
+	/* Entrance & Scroll Reveal Motion */
+	@keyframes ad-fade-up {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+			filter: blur(4px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+			filter: blur(0);
+		}
+	}
+
+	@keyframes ad-pulse {
+		0%,
+		100% {
+			box-shadow: 0 0 0 3px var(--ad-emerald-soft);
+			transform: scale(1);
+		}
+		50% {
+			box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.06);
+			transform: scale(1.1);
+		}
+	}
+
+	.ad-enter {
+		animation: ad-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+		animation-delay: var(--d, 0ms);
+	}
+
+	.ad-reveal {
+		opacity: 0;
+		transform: translateY(14px);
+		transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+			transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.ad-reveal.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ad-enter {
+			animation: none;
+		}
+		.ad-reveal {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
+		.ad-status-dot {
+			animation: none !important;
+		}
+	}
+
+	/* ------------------------------------------------------------------------
+	   Hero Section
+	   ------------------------------------------------------------------------ */
+
+	.ad-hero {
+		position: relative;
+		overflow: hidden;
+		padding-block: clamp(2.75rem, 5vw, 4.25rem) clamp(2.75rem, 5vw, 4rem);
+		border-bottom: 1px solid var(--ad-border);
+	}
+
+	.ad-hero-bg {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		z-index: 0;
+	}
+
+	.ad-hero-canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+
+	.ad-hero-glow {
+		position: absolute;
+		inset-inline: 15%;
+		top: -18%;
+		height: 36rem;
+		background: radial-gradient(circle at 68% 35%, var(--ad-accent-glow), transparent 58%);
+		filter: blur(48px);
+	}
+
+	.ad-hero-inner {
+		position: relative;
+		z-index: 1;
+	}
+
+	.ad-hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: clamp(2rem, 4vw, 3.25rem);
+		align-items: center;
+	}
+
+	.ad-eyebrow-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.38rem 0.78rem;
+		border-radius: 999px;
+		border: 1px solid var(--ad-border-strong);
+		background: var(--ad-surface);
+		color: var(--sl-color-gray-1);
+		margin-bottom: 1.25rem;
+	}
+
+	.ad-status-dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 999px;
+		background: var(--ad-emerald);
+		box-shadow: 0 0 0 4px var(--ad-emerald-soft);
+		animation: ad-pulse 2.4s ease-in-out infinite;
+	}
+
+	.ad-hero-title {
+		font-family: var(--ad-font-display);
+		font-size: clamp(2.45rem, 4.4vw, 3.7rem);
+		font-weight: 700;
+		line-height: 1.06;
+		letter-spacing: -0.035em;
+		color: var(--ad-heading-color);
+		margin: 0 0 1.05rem;
+	}
+
+	.ad-accent-text {
+		color: var(--ad-accent);
+	}
+
+	.ad-hero-subtitle {
+		font-size: clamp(1rem, 1.3vw, 1.1rem);
+		line-height: 1.65;
+		color: var(--ad-muted);
+		margin: 0 0 1.25rem;
+		max-width: 36rem;
+	}
+
+	.ad-hero-subtitle strong {
+		color: var(--ad-heading-color);
+		font-weight: 600;
+	}
+
+	.ad-hero-subtitle code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.88em;
+		padding: 0.1em 0.35em;
+		border-radius: 0.3rem;
+		border: 1px solid var(--ad-border-strong);
+		background: var(--ad-surface);
+		color: var(--ad-heading-color);
+	}
+
+	/* Cross-Platform Support Pills */
+	.ad-platforms {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.ad-platform-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.35rem 0.7rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--ad-border);
+		background: var(--ad-surface);
+		font-family: var(--sl-font-mono);
+		font-size: 0.74rem;
+		color: var(--ad-muted);
+	}
+
+	.ad-platform-pill svg {
+		color: var(--ad-accent);
+		flex-shrink: 0;
+	}
+
+	.ad-plat-os {
+		color: var(--ad-heading-color);
+		font-weight: 600;
+	}
+
+	.ad-plat-list {
+		color: var(--sl-color-gray-3);
+	}
+
+	/* Buttons */
+	.ad-hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.ad-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.68rem 1.2rem;
+		border-radius: 999px;
+		font-size: 0.92rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease,
+			box-shadow 0.15s ease;
+	}
+
+	.ad-btn-primary {
+		background: var(--ad-accent);
+		color: var(--sl-color-text-invert);
+		border: 1px solid var(--ad-accent);
+		box-shadow: 0 6px 24px -6px var(--ad-accent-glow);
+	}
+
+	.ad-btn-primary:hover {
+		transform: translateY(-1px);
+		filter: brightness(1.07);
+	}
+
+	.ad-btn-secondary {
+		background: var(--ad-surface);
+		color: var(--ad-heading-color);
+		border: 1px solid var(--ad-border-strong);
+	}
+
+	.ad-btn-secondary:hover {
+		border-color: var(--ad-accent);
+		background: var(--ad-surface-2);
+	}
+
+	.ad-btn-ghost {
+		background: transparent;
+		color: var(--ad-muted);
+		border: 1px solid transparent;
+		padding-inline: 0.85rem;
+	}
+
+	.ad-btn-ghost:hover {
+		color: var(--ad-heading-color);
+	}
+
+	/* Full-Width Install Command Box */
+	.ad-install-wrap {
+		margin-top: 2.25rem;
+		width: 100%;
+	}
+
+	.ad-install-box {
+		width: 100%;
+		border: 1px solid var(--ad-border-strong);
+		border-radius: 0.8rem;
+		background: var(--ad-surface);
+		overflow: hidden;
+		box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.5);
+	}
+
+	.ad-install-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.5rem 0.85rem;
+		background: var(--ad-surface-2);
+		border-bottom: 1px solid var(--ad-border);
+		gap: 0.75rem;
+	}
+
+	.ad-install-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.ad-install-eyebrow {
+		color: var(--ad-accent);
+		font-size: 0.7rem;
+	}
+
+	.ad-os-tabs {
+		display: inline-flex;
+		gap: 0.25rem;
+	}
+
+	.ad-os-tab {
+		appearance: none;
+		border: 1px solid transparent;
+		background: transparent;
+		color: var(--ad-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		font-weight: 500;
+		padding: 0.28rem 0.65rem;
+		border-radius: 0.42rem;
+		cursor: pointer;
+		transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.ad-os-tab:hover {
+		color: var(--ad-heading-color);
+	}
+
+	.ad-os-tab.is-active {
+		background: var(--ad-surface);
+		border-color: var(--ad-border-strong);
+		color: var(--ad-accent);
+	}
+
+	.ad-copy-btn {
+		appearance: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.38rem;
+		padding: 0.3rem 0.7rem;
+		border-radius: 0.42rem;
+		border: 1px solid var(--ad-border);
+		background: var(--ad-surface);
+		color: var(--ad-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.74rem;
+		cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease;
+	}
+
+	.ad-copy-btn:hover {
+		border-color: var(--ad-border-strong);
+		color: var(--ad-heading-color);
+	}
+
+	.ad-copy-btn.is-copied {
+		border-color: var(--ad-emerald);
+		color: var(--ad-emerald);
+	}
+
+	.ad-install-code-row {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0.9rem 1.1rem;
+		overflow-x: auto;
+	}
+
+	.ad-prompt-char {
+		font-family: var(--sl-font-mono);
+		color: var(--ad-emerald);
+		font-weight: 600;
+		user-select: none;
+	}
+
+	.ad-install-cmd {
+		font-family: var(--sl-font-mono);
+		font-size: 0.88rem;
+		color: var(--ad-heading-color);
+		white-space: nowrap;
+	}
+
+	/* Right Showcase */
+	.ad-hero-showcase {
+		min-width: 0;
+	}
+
+	.ad-showcase-controls {
+		display: flex;
+		justify-content: flex-start;
+		margin-bottom: 0.85rem;
+	}
+
+	.ad-term-tabs {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		padding: 0.3rem;
+		border-radius: 999px;
+		border: 1px solid var(--ad-border);
+		background: var(--ad-surface);
+	}
+
+	.ad-term-tab {
+		appearance: none;
+		border: 1px solid transparent;
+		background: transparent;
+		color: var(--ad-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.76rem;
+		font-weight: 500;
+		padding: 0.34rem 0.8rem;
+		border-radius: 999px;
+		cursor: pointer;
+		transition: all 0.15s ease;
+	}
+
+	.ad-term-tab:hover {
+		color: var(--ad-heading-color);
+	}
+
+	.ad-term-tab.is-active {
+		background: var(--ad-accent-soft);
+		border-color: rgba(56, 189, 248, 0.35);
+		color: var(--ad-accent);
+	}
+
+	.ad-term-stage {
+		position: relative;
+	}
+
+	.ad-term-backdrop {
+		position: absolute;
+		inset: 0.5rem -0.5rem -0.5rem 0.5rem;
+		border-radius: 0.9rem;
+		border: 1px solid rgba(56, 189, 248, 0.24);
+		background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(52, 211, 153, 0.05));
+		z-index: 0;
+		pointer-events: none;
+	}
+
+	.ad-term-window {
+		position: relative;
+		z-index: 1;
+		border-radius: 0.85rem;
+		border: 1px solid var(--ad-border-strong);
+		background: var(--ad-terminal-bg);
+		overflow: hidden;
+		box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.65);
+	}
+
+	.ad-term-chrome {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.62rem 0.95rem;
+		background: #131318;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.ad-chrome-dots {
+		display: inline-flex;
+		gap: 0.36rem;
+	}
+
+	.ad-chrome-dots i {
+		display: block;
+		width: 0.58rem;
+		height: 0.58rem;
+		border-radius: 999px;
+	}
+
+	.ad-chrome-dots .dot-red {
+		background: #ef4444;
+		opacity: 0.85;
+	}
+
+	.ad-chrome-dots .dot-amber {
+		background: #f59e0b;
+		opacity: 0.85;
+	}
+
+	.ad-chrome-dots .dot-green {
+		background: #10b981;
+		opacity: 0.85;
+	}
+
+	.ad-chrome-cmd {
+		font-family: var(--sl-font-mono);
+		font-size: 0.76rem;
+		color: #a1a1aa;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		flex: 1;
+	}
+
+	.ad-live-badge {
+		font-family: var(--sl-font-mono);
+		font-size: 0.65rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		padding: 0.1rem 0.42rem;
+		border-radius: 999px;
+		border: 1px solid rgba(52, 211, 153, 0.35);
+		background: rgba(52, 211, 153, 0.12);
+		color: #34d399;
+	}
+
+	.ad-hero-cast-mount {
+		min-height: 21rem;
+		background: #121314;
+	}
+
+	/* ------------------------------------------------------------------------
+	   Spec Strip
+	   ------------------------------------------------------------------------ */
+
+	.ad-spec-section {
+		border-bottom: 1px solid var(--ad-border);
+		background: var(--ad-surface);
+	}
+
+	.ad-spec-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.ad-spec-item {
+		padding: 1.75rem 1.5rem;
+		border-inline-end: 1px solid var(--ad-border);
+	}
+
+	.ad-spec-item:last-child {
+		border-inline-end: none;
+	}
+
+	.ad-spec-value {
+		display: block;
+		font-family: var(--ad-font-display);
+		font-size: 2.1rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.1;
+		color: var(--ad-heading-color);
+		margin-bottom: 0.35rem;
+	}
+
+	.ad-spec-label {
+		display: block;
+		color: var(--ad-accent);
+		margin-bottom: 0.35rem;
+	}
+
+	.ad-spec-desc {
+		margin: 0;
+		font-size: 0.86rem;
+		line-height: 1.45;
+		color: var(--ad-muted);
+	}
+
+	/* ------------------------------------------------------------------------
+	   Pillars Bento Grid (with cursor spotlight + individual command chips)
+	   ------------------------------------------------------------------------ */
+
+	.ad-pillars-section {
+		padding-block: clamp(3.25rem, 6vw, 5rem);
+	}
+
+	.ad-section-head {
+		margin-bottom: 2.25rem;
+	}
+
+	.ad-section-title {
+		font-family: var(--ad-font-display);
+		font-size: clamp(1.75rem, 3vw, 2.35rem);
+		font-weight: 700;
+		line-height: 1.18;
+		letter-spacing: -0.025em;
+		color: var(--ad-heading-color);
+		margin: 0;
+		max-width: 42rem;
+	}
+
+	.ad-bento-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.15rem;
+	}
+
+	.ad-bento-card {
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		padding: 1.65rem;
+		border-radius: 0.85rem;
+		border: 1px solid var(--ad-border);
+		background: var(--ad-surface);
+		text-decoration: none;
+		color: inherit;
+		transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+	}
+
+	.ad-bento-card::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			320px circle at var(--mx, 50%) var(--my, 50%),
+			var(--ad-accent-soft),
+			transparent 70%
+		);
+		opacity: 0;
+		transition: opacity 0.25s ease;
+		pointer-events: none;
+	}
+
+	.ad-bento-card:hover::before {
+		opacity: 1;
+	}
+
+	.ad-bento-card:hover {
+		border-color: var(--ad-accent);
+		background: var(--ad-surface-2);
+		transform: translateY(-2px);
+	}
+
+	.ad-bento-card > * {
+		position: relative;
+		z-index: 1;
+	}
+
+	.ad-card-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 0.9rem;
+	}
+
+	.ad-card-tag {
+		color: var(--ad-accent);
+	}
+
+	.ad-card-arrow {
+		display: inline-flex;
+		align-items: center;
+		color: var(--ad-muted);
+		transition: transform 0.15s ease, color 0.15s ease;
+	}
+
+	.ad-bento-card:hover .ad-card-arrow {
+		color: var(--ad-accent);
+		transform: translateX(3px);
+	}
+
+	.ad-bento-card h3 {
+		font-family: var(--ad-font-display);
+		font-size: 1.32rem;
+		font-weight: 600;
+		color: var(--ad-heading-color);
+		margin: 0 0 0.55rem;
+	}
+
+	.ad-bento-card p {
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: var(--ad-muted);
+		margin: 0 0 1.25rem;
+		flex: 1;
+	}
+
+	.ad-bento-card p code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.84em;
+		padding: 0.08em 0.32em;
+		border-radius: 0.3rem;
+		border: 1px solid var(--ad-border-strong);
+		background: var(--sl-color-bg-inline-code);
+		color: var(--ad-heading-color);
+	}
+
+	.ad-card-cmds {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.ad-cmd-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.42rem;
+		padding: 0.42rem 0.72rem;
+		border-radius: 0.48rem;
+		border: 1px solid var(--ad-border-strong);
+		background: var(--sl-color-bg);
+	}
+
+	.ad-cmd-prompt {
+		font-family: var(--sl-font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		color: var(--ad-emerald);
+		user-select: none;
+	}
+
+	.ad-cmd-chip code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.78rem;
+		color: var(--sl-color-gray-2);
+	}
+
+	/* ------------------------------------------------------------------------
+	   Workflow Card
+	   ------------------------------------------------------------------------ */
+
+	.ad-workflow-section {
+		padding-bottom: clamp(3.5rem, 6vw, 5rem);
+	}
+
+	.ad-workflow-card {
+		border-radius: 1rem;
+		border: 1px solid var(--ad-border-strong);
+		background: linear-gradient(160deg, var(--ad-surface) 0%, var(--ad-surface-2) 100%);
+		padding: clamp(1.5rem, 3.5vw, 2.5rem);
+	}
+
+	.ad-workflow-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.25rem;
+		padding-bottom: 1.75rem;
+		border-bottom: 1px solid var(--ad-border);
+		margin-bottom: 1.75rem;
+	}
+
+	.ad-workflow-title {
+		font-family: var(--ad-font-display);
+		font-size: clamp(1.45rem, 2.6vw, 2rem);
+		font-weight: 700;
+		color: var(--ad-heading-color);
+		margin: 0;
+	}
+
+	.ad-workflow-steps {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.5rem;
+	}
+
+	.ad-step-item {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.ad-step-num {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 999px;
+		border: 1px solid var(--ad-accent);
+		background: var(--ad-accent-soft);
+		color: var(--ad-accent);
+		margin-bottom: 0.9rem;
+	}
+
+	.ad-step-item h3 {
+		font-family: var(--ad-font-display);
+		font-size: 1.15rem;
+		font-weight: 600;
+		color: var(--ad-heading-color);
+		margin: 0 0 0.45rem;
+	}
+
+	.ad-step-item p {
+		font-size: 0.92rem;
+		line-height: 1.6;
+		color: var(--ad-muted);
+		margin: 0 0 1rem;
+		flex: 1;
+	}
+
+	.ad-step-item p code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.85em;
+		color: var(--ad-heading-color);
+	}
+
+	.ad-step-cmd {
+		align-self: flex-start;
+		font-family: var(--sl-font-mono);
+		font-size: 0.8rem;
+		padding: 0.34rem 0.68rem;
+		border-radius: 0.45rem;
+		border: 1px solid var(--ad-border-strong);
+		background: var(--sl-color-bg);
+		color: var(--ad-accent);
+	}
+
+	/* ------------------------------------------------------------------------
+	   Minimal Technical Footer
+	   ------------------------------------------------------------------------ */
+
+	.ad-footer {
+		border-top: 1px solid var(--ad-border);
+		background: var(--ad-surface);
+		padding-block: 2.75rem 1.75rem;
+	}
+
+	.ad-footer-inner {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 2.5rem;
+		padding-bottom: 2.25rem;
+	}
+
+	.ad-footer-brand {
+		max-width: 21rem;
+	}
+
+	.ad-footer-logo-row {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		margin-bottom: 0.65rem;
+	}
+
+	.ad-footer-name {
+		font-family: var(--ad-font-display);
+		font-size: 1.05rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--ad-heading-color);
+	}
+
+	.ad-footer-tagline {
+		margin: 0;
+		font-size: 0.86rem;
+		line-height: 1.55;
+		color: var(--ad-muted);
+	}
+
+	.ad-footer-cols {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(8.5rem, auto));
+		gap: 2rem;
+	}
+
+	.ad-footer-col {
+		display: flex;
+		flex-direction: column;
+		gap: 0.48rem;
+	}
+
+	.ad-footer-col h4 {
+		font-family: var(--sl-font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ad-heading-color);
+		margin: 0 0 0.25rem;
+	}
+
+	.ad-footer-col a {
+		font-size: 0.86rem;
+		color: var(--ad-muted);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	.ad-footer-col a:hover {
+		color: var(--ad-accent);
+	}
+
+	.ad-footer-bottom {
+		border-top: 1px solid var(--ad-border);
+		padding-top: 1.25rem;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.07em;
+		color: var(--sl-color-gray-3);
+	}
+
+	/* ------------------------------------------------------------------------
+	   Responsive Breakpoints
+	   ------------------------------------------------------------------------ */
+
+	@media (max-width: 64rem) {
+		.ad-hero-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.ad-spec-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.ad-spec-item:nth-child(2n) {
+			border-inline-end: none;
+		}
+
+		.ad-spec-item:nth-child(-n + 2) {
+			border-bottom: 1px solid var(--ad-border);
+		}
+	}
+
+	@media (max-width: 48rem) {
+		.ad-bento-grid,
+		.ad-workflow-steps {
+			grid-template-columns: 1fr;
+		}
+
+		.ad-spec-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.ad-spec-item {
+			border-inline-end: none;
+			border-bottom: 1px solid var(--ad-border);
+		}
+
+		.ad-spec-item:last-child {
+			border-bottom: none;
+		}
+
+		.ad-footer-cols {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

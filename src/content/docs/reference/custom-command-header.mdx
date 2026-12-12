@@ -1,0 +1,115 @@
+---
+title: Custom Command Header
+description: Complete YAML metadata header specification and argparse mapping for archdots custom CLI commands.
+---
+
+Custom commands placed in `~/.config/archdots/commands/` (or an external repository's `commands/` directory) expose CLI help, positional arguments, and flags via a YAML block delimited by `ARCHDOTS` markers.
+
+## Metadata Extraction
+
+`archdots` reads the **first** YAML block placed between `ARCHDOTS` markers (for example, inside a leading docstring in Python or comment block in shell scripts) and validates its fields:
+
+- **No `ARCHDOTS` block present** (or command group directory): defaults to `"<name> help"` with no arguments or flags.
+- **Invalid field type** (e.g., passing a string to `arguments`): fails with a parse error pointing to the script path.
+- **Hidden commands:** Files whose name starts with `_` (e.g., `_helper.py`) are registered as subcommands without a `help` description, hiding them from `--help`.
+- **Caching:** Parsed metadata is cached in `~/.cache/archdots` based on file modification times (`mtime`). Run `dots --clear-argument-cache` if changes are not reflected.
+
+## Top-Level Fields
+
+| Field | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `help` | `str` | Yes | `"<stem> help"` *(if no block)* | Short description shown next to the command in `--help`. Required whenever an `ARCHDOTS` block is defined. |
+| `arguments` | `list[Argument]` | No | `[]` | Ordered list of positional arguments passed to `argparse`. |
+| `flags` | `list[Flag]` | No | `[]` | List of optional named flags (`-s`, `--long`) passed to `argparse`. |
+
+## `arguments` (Positional) Fields
+
+| Field | Type | Required | Default | Behavior |
+| --- | --- | --- | --- | --- |
+| `name` | `str` | Yes | — | Positional argument name and key in the injected `args` dictionary. |
+| `help` | `str` | Yes | — | Help text displayed for this argument in `--help`. |
+| `required` | `bool` | No | `false` | Controls optionality and interacts directly with `nargs` (see below). |
+| `type` | `"str" \| "int" \| "bool"` | No | `"str"` | Value parser passed to `argparse` (overridden to `str` if `choices` is set). Avoid `"bool"` on positionals (use `flags` instead). |
+| `nargs` | `str \| int \| null` | No | `null` | Number of CLI values consumed (`"?"`, `"*"`, `"+"`, or integer `N`). Overridden to `"?"` when `required: false` and `nargs != "*"`. |
+| `choices` | `list[str]` | No | `[]` | Restricts accepted values to the given list and forces `type` to `str`. |
+
+## `flags` (Named) Fields
+
+| Field | Type | Required | Default | Behavior |
+| --- | --- | --- | --- | --- |
+| `long` | `str` | Yes | — | Long flag name (leading `--` is normalized, so both `dry-run` and `--dry-run` register `--dry-run` and map to `args["dry_run"]`). |
+| `help` | `str` | Yes | — | Help text displayed next to the flag in `--help`. |
+| `short` | `str \| null` | No | `null` | Single-dash short flag (leading `-` is normalized, so both `n` and `-n` register `-n`). |
+| `required` | `bool` | No | `false` | Accepted in the header, **not currently enforced** by the CLI parser (flags are always treated as optional). |
+| `type` | `"str" \| "int" \| "bool"` | No | `"str"` | `"bool"` registers `action="store_true"`; `"int"` and `"str"` register `action="store"` with `nargs`. |
+| `nargs` | `str \| int \| null` | No | `null` | Forwarded as `nargs` to `argparse` for non-boolean flags (and when `choices` is set). |
+| `choices` | `list[str]` | No | `[]` | Restricts accepted values to the given list and forces `type` to `str`. |
+
+## How `nargs` Interacts With Other Fields
+
+Understanding how `type`, `required`, `choices`, and `nargs` interact prevents subtle surprises:
+
+### 1. Positional `required` vs. `nargs`
+
+For positional `arguments`, whenever `required` is `false` **and** `nargs` is not `"*"`, `archdots` automatically sets `nargs` to `"?"`.
+
+This creates three important behaviors:
+
+- **Default optional positional (`required: false`, no `nargs`):** `nargs` automatically becomes `"?"`, returning `None` in Python (or `""` in Bash) when omitted.
+- **Using `nargs: "+"` or an integer (e.g., `nargs: 2`):** You **must** set `required: true`. If `required` stays `false`, `archdots` overwrites your `nargs` with `"?"` and only consumes a single optional value.
+- **Using `nargs: "*"` (zero or more):** Works regardless of `required`, because `"*"` is explicitly preserved. Always returns a `list` (empty list `[]` if omitted).
+
+:::caution[Do not combine `type: bool` with positional `arguments`]
+Because optional positional arguments automatically receive `nargs="?"` while `type: bool` uses a boolean switch (`store_true`), `argparse` will reject the combination with a `TypeError`. Always define boolean options under `flags`.
+:::
+
+### 2. `type: bool` Ignores `nargs`
+
+When `type: bool` is used on a flag, it behaves as a boolean switch (`False` when omitted, `True` when passed) and **ignores `nargs`**. Passing `choices` alongside `type: bool` triggers the `choices` override below instead.
+
+### 3. `choices` Overrides `type` to `str`
+
+If `choices` is non-empty on either an argument or a flag:
+
+- `type` is forced to `str` (overriding `type: int` or `type: bool`), so list items in `choices` should be strings.
+- `nargs` is preserved (and for positional arguments with `required: false` and `nargs != "*"`, `nargs` still defaults to `"?"` so the choice-constrained positional remains optional).
+
+### Summary Example
+
+```yaml
+ARCHDOTS
+help: deploy artifacts to one or more environments
+arguments:
+  - name: env
+    help: target environment
+    required: true
+    choices:
+      - staging
+      - prod
+  - name: files
+    help: one or more artifact paths
+    required: true        # Required so nargs="+" is not overwritten with "?"
+    nargs: "+"
+flags:
+  - short: -t
+    long: --tags
+    help: optional list of tags (zero or more)
+    nargs: "*"
+  - short: -r
+    long: --retries
+    help: retry attempts
+    type: int
+  - short: -n
+    long: --dry-run
+    help: preview without deploying
+    type: bool
+ARCHDOTS
+```
+
+## Runtime `args` Injection
+
+- **Python (`.py`):** Executed in-process with parsed values injected as a global `args` `dict`. List values (`nargs: "*"`, `"+"`, or integer) arrive as Python `list`s; omitted `"?"` positionals arrive as `None`; `store_true` flags arrive as `bool`.
+- **Shell (`.sh` & executables):** Exported as a Bash associative array `declare -A args=(...)` along with `$ARCHDOTS` (`python <MODULE_PATH>/runner.py`):
+  - `bool` values become `0` or `1`
+  - `None` becomes `""`
+  - `list` values are joined with spaces (`"item1 item2"`)

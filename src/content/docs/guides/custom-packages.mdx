@@ -1,0 +1,141 @@
+---
+title: Writing Custom Packages (PKGBUILD)
+description: Create declarative, Lark-parsed PKGBUILD scripts with update(), check_updates(), _ helpers, and cross-platform support.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+When software is unavailable in your native repositories—or needs custom build flags—define a `PKGBUILD` under `~/.config/archdots/packages/<name>/PKGBUILD` (or via `dots pkg new`).
+
+Unlike [Arch Linux's](https://wiki.archlinux.org/title/PKGBUILD) `makepkg`, `archdots` parses `PKGBUILD` files statically with the [Lark parser](https://lark-parser.readthedocs.io/) rather than sourcing raw bash, allowing multi-platform validation and safe script generation.
+
+## Creating a Package
+
+```sh
+dots pkg new my-tool "Short description" --url https://example.com --managed
+```
+
+## Example `PKGBUILD`
+
+<Tabs>
+  <TabItem label="Linux (Bash)">
+    ```bash
+    description='Fast static site tool'
+    url='https://example.com/my-tool'
+    depends=('apt:curl')
+    source=('https://github.com/org/my-tool/releases/download/v1.2.0/my-tool.tar.gz')
+    # installed_dependencies=('apt:ripgrep')
+    # inverse_depends=('custom:my-editor')
+    platform='linux'
+
+    # Custom variables and helper functions MUST start with '_'
+    _bin_dir="$HOME/.local/bin"
+
+    _install_binary() {
+        mkdir -p "$_bin_dir"
+        command install -m 755 "${sourced[0]}/my-tool" "$_bin_dir/my-tool"
+    }
+
+    install() {
+        _install_binary
+    }
+
+    update() {
+        _install_binary
+    }
+
+    check_updates() {
+        # Exit 0 when updates are available, 1 when up to date
+        return 1
+    }
+
+    uninstall() {
+        rm -f "$_bin_dir/my-tool"
+    }
+
+    check() {
+        command -v my-tool >/dev/null 2>&1
+    }
+    ```
+  </TabItem>
+  <TabItem label="Windows (PowerShell)">
+    ```bash
+    description='Windows tool installed via PowerShell'
+    url='https://example.com/win-tool'
+    depends=('custom:scoop')
+    source=()
+    platform='windows'
+
+    _tool_name='win-tool'
+
+    _check_helper_powershell() {
+        which $_tool_name
+    }
+
+    install_powershell() {
+        scoop install $_tool_name
+    }
+
+    uninstall_powershell() {
+        scoop uninstall $_tool_name
+    }
+
+    check_powershell() {
+        _check_helper_powershell
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+## Key Features
+
+### Custom variables and funcions
+
+Any custom variable or helper function you define in a `PKGBUILD` must start with `_`.
+
+```bash title="example of custom variables"
+_version='1.0'
+_flags=('--locked')
+_port=8080
+_install_binary() { 
+    echo some calculation
+}
+```
+
+`archdots` injects all `_`-prefixed definitions at the top of every generated `.sh` or `.ps1` script. Top-level variables or functions without `_` that are not part of the `PKGBUILD` spec are ignored and emit a warning.
+
+### Lifecycle & Update Hooks
+
+- **`install()` vs. `update()`:** When you run `dots pkg install <pkg>` on a package that is already installed, `archdots` runs `update()` if defined; otherwise, it falls back to re-running `install()`. Dependencies that are already installed print `Already installed` and are skipped.
+- **`check_updates()`:** Executed via `dots pkg check_updates`. Exit `0` when updates are available, or `1` when the package is already up to date.
+
+### Sources & Built-in Variables
+
+Entries in `source=(...)`—including GitHub repo URLs (downloaded as zipballs), `.git` repositories, `.tar.gz`, `.zip`, and plain files—are downloaded and cached automatically.
+
+Inside your functions, you can reference:
+- **`${sourced[0]}`** (Bash) or **`$sourced["0"]`** (PowerShell) for each cached/extracted source path.
+- **`$PKGPATH`** for the directory containing the `PKGBUILD` file itself.
+
+### Windows Execution (Git Bash vs. `_powershell`)
+
+On Windows, `archdots` executes `PKGBUILD` functions using **Git Bash by default**, so standard Bash functions (`install()`, `check()`, `uninstall()`) work across platforms without extra suffixes.
+
+The **`_powershell`** suffix (such as `install_powershell()` or `_helper_powershell()`) is purely an **optional override** for cases where you specifically need PowerShell.
+
+:::tip[Debugging failed builds]
+Every function is compiled into an inspectable script inside `~/.cache/archdots/<pkg>/<function>.sh` (or `.ps1`), and executed with that cache folder as its working directory.
+:::
+
+## Common Commands
+
+```sh
+dots pkg new <name> "<desc>"      # Scaffold a new custom PKGBUILD
+dots pkg install <pkg>            # Install (or run update() if already installed)
+dots pkg install <pkg> --force    # Re-run install() even if already installed
+dots pkg check_updates            # Check for updates via check_updates()
+dots pkg update                   # Update custom packages with available updates
+dots pkg uninstall <pkg>          # Uninstall custom package and clean up
+dots pkg edit <pkg>               # Open PKGBUILD in your configured editor
+dots pkg delete <pkg>             # Remove custom PKGBUILD directory
+```

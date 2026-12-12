@@ -1,0 +1,39 @@
+---
+title: "CLI: dots settings"
+description: Reference for dots settings dump, edit, and query.
+---
+
+## Subcommands
+
+### `dots settings dump`
+```sh
+dots settings dump
+```
+Prints the final merged configuration (defaults + `config.yaml` + all resolved `import:` files) with YAML syntax highlighting.
+
+### `dots settings edit`
+```sh
+dots settings edit
+```
+Opens `~/.config/archdots/config.yaml` in `$EDITOR` / `$VISUAL` (fallback: `nano`, `vim`, `vi`, `xdg-open` on Linux; default browser on Windows).
+
+### `dots settings query`
+```sh
+dots settings query <query> [--raw]
+```
+Queries a value using dot notation (supporting numeric list indices):
+
+```sh
+dots settings query .apps.terminal --raw
+# kitty
+
+dots settings query .pkgs.custom.0 --raw
+# typst
+
+dots settings query .pkgs.apt
+# - curl
+# - ripgrep
+```
+
+- Pass `.` to print the entire merged config.
+- `--raw` prints unformatted text for scalar values and pretty YAML for `dict`/`list`.

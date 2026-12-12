@@ -1,0 +1,54 @@
+---
+title: Platforms & Inheritance
+description: Platform hierarchy, OS/window-manager detection order, and platform-specific configuration.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+`archdots` detects the active platform at runtime and resolves inheritance recursively so packages, health scripts, and config imports can target either broad OS families (`linux`, `windows`) or specific distributions and window managers.
+
+## Platform Hierarchy & Detection Order
+
+Platforms are checked from **most specific to most generic**:
+
+<Mermaid
+  chart={`flowchart TD
+    Linux["linux"] --> Arch["archlinux"]
+    Linux --> Debian["debian"]
+    Linux --> Fedora["fedora"]
+    Debian --> Ubuntu["ubuntu"]
+    Ubuntu --> wm
+    Arch --> wm
+    subgraph wm["Window Managers"]
+      Hyprland["hyprland"]
+      Bspwm["bspwm"]
+    end
+    Windows["windows"]`}
+  caption="Platform inheritance hierarchy"
+/>
+
+
+:::caution[Dynamic Window Manager Detection]
+`hyprland` and `bspwm` are detected from your **currently running session**. Packages or health scripts with `platform='hyprland'` (and conditional `import:` entries tagged `: hyprland`) are only active while Hyprland is running, so if you run `dots status` from a TTY or another desktop environment, they will be filtered out.
+:::
+
+## Where Platforms Apply
+
+- **`platform` field inside PKGBUILD:** Defaults to `'linux'`.\
+ _Unsupported platforms are skipped during sync and status_
+  ```bash title="PKGBUILD"
+  platform='linux'
+  ```
+- **Platform-specific dependency arrays:**
+  ```bash title="PKGBUILD"
+  depends=('custom:hyprevents')
+  archlinux_depends=('pacman:slurp')
+  ubuntu_depends=('apt:slurp')
+  debian_depends=('apt:slurp')
+  ```
+- **Conditional `import` in `config.yaml`:**
+  ```yaml
+  import:
+    - ./ubuntu_pkgs.yaml: ubuntu
+    - ./hyprland.yaml: hyprland
+  ```
