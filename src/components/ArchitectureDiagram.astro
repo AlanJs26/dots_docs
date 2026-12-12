@@ -1,6 +1,9 @@
 ---
 // Bespoke interactive-style architecture diagram matching the obsidian + Arch Cyan theme
 import ArrowIcon from './ArrowIcon.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (path: string) => `${base}${path}`;
 ---
 
 <figure class="ad-arch not-content">
@@ -30,7 +33,7 @@ import ArrowIcon from './ArrowIcon.astro';
 
 		<!-- 4 Managed Layer Cards -->
 		<div class="ad-arch-grid">
-			<a href="/guides/dotfiles/" class="ad-arch-card">
+			<a href={url('/guides/dotfiles/')} class="ad-arch-card">
 				<div class="ad-arch-card-head">
 					<span class="ad-arch-tag">01 // DOTFILES</span>
 					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
@@ -41,7 +44,7 @@ import ArrowIcon from './ArrowIcon.astro';
 				</p>
 			</a>
 
-			<a href="/guides/packages/" class="ad-arch-card">
+			<a href={url('/guides/packages/')} class="ad-arch-card">
 				<div class="ad-arch-card-head">
 					<span class="ad-arch-tag">02 // PACKAGES</span>
 					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
@@ -61,7 +64,7 @@ import ArrowIcon from './ArrowIcon.astro';
 				</div>
 			</a>
 
-			<a href="/guides/custom-packages/" class="ad-arch-card ad-arch-card-accent">
+			<a href={url('/guides/custom-packages/')} class="ad-arch-card ad-arch-card-accent">
 				<div class="ad-arch-card-head">
 					<span class="ad-arch-tag">03 // CUSTOM BUILDS</span>
 					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
@@ -76,7 +79,7 @@ import ArrowIcon from './ArrowIcon.astro';
 				</div>
 			</a>
 
-			<a href="/guides/health-scripts/" class="ad-arch-card">
+			<a href={url('/guides/health-scripts/')} class="ad-arch-card">
 				<div class="ad-arch-card-head">
 					<span class="ad-arch-tag">04 // SYSTEM SETUP</span>
 					<span class="ad-arch-arrow" aria-hidden="true"><ArrowIcon size={15} /></span>
@@ -96,7 +99,7 @@ import ArrowIcon from './ArrowIcon.astro';
 		</div>
 
 		<!-- External Repositories Bar -->
-		<a href="/guides/external-repos/" class="ad-arch-ext">
+		<a href={url('/guides/external-repos/')} class="ad-arch-ext">
 			<div class="ad-arch-ext-left">
 				<span class="ad-arch-tag">EXTERNAL EXTENSION</span>
 				<div class="ad-arch-card-title">External Repositories</div>

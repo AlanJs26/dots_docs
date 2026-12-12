@@ -4,6 +4,8 @@ import starlight from '@astrojs/starlight';
 
 // https://astro.build/config
 export default defineConfig({
+	site: 'https://alanjs26.github.io',
+	base: '/dots_docs',
 	integrations: [
 		starlight({
 			title: 'archdots',

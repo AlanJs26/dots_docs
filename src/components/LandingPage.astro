@@ -2,30 +2,33 @@
 import 'asciinema-player/dist/bundle/asciinema-player.css';
 import ArrowIcon from './ArrowIcon.astro';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (path: string) => `${base}${path}`;
+
 const terminalTabs = [
 	{
 		id: 'overview',
 		label: 'Overview',
 		cmd: 'dots status && dots sync',
-		src: '/casts/overview.cast',
+		src: url('/casts/overview.cast'),
 	},
 	{
 		id: 'init',
 		label: 'Init',
 		cmd: 'dots init',
-		src: '/casts/init.cast',
+		src: url('/casts/init.cast'),
 	},
 	{
 		id: 'files',
 		label: 'Dotfiles',
 		cmd: 'dots file list && dots sync files',
-		src: '/casts/files.cast',
+		src: url('/casts/files.cast'),
 	},
 	{
 		id: 'review',
 		label: 'Review TUI',
 		cmd: 'dots pkg review',
-		src: '/casts/review.cast',
+		src: url('/casts/review.cast'),
 	},
 ];
 ---
@@ -80,11 +83,11 @@ const terminalTabs = [
 					</div>
 
 					<div class="ad-hero-actions ad-enter" style="--d: 240ms">
-						<a href="/getting-started/introduction/" class="ad-btn ad-btn-primary">
+						<a href={url('/getting-started/introduction/')} class="ad-btn ad-btn-primary">
 							<span>Get Started</span>
 							<ArrowIcon size={16} />
 						</a>
-						<a href="/reference/cli/core/" class="ad-btn ad-btn-secondary">
+						<a href={url('/reference/cli/core/')} class="ad-btn ad-btn-secondary">
 							<span>CLI Reference</span>
 						</a>
 						<a
@@ -239,7 +242,7 @@ const terminalTabs = [
 			</div>
 
 			<div class="ad-bento-grid">
-				<a href="/guides/dotfiles/" class="ad-bento-card ad-reveal">
+				<a href={url('/guides/dotfiles/')} class="ad-bento-card ad-reveal">
 					<div class="ad-card-top">
 						<span class="ad-card-tag">01 // DOTFILES</span>
 						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
@@ -255,7 +258,7 @@ const terminalTabs = [
 					</div>
 				</a>
 
-				<a href="/guides/packages/" class="ad-bento-card ad-reveal">
+				<a href={url('/guides/packages/')} class="ad-bento-card ad-reveal">
 					<div class="ad-card-top">
 						<span class="ad-card-tag">02 // PACKAGES</span>
 						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
@@ -271,7 +274,7 @@ const terminalTabs = [
 					</div>
 				</a>
 
-				<a href="/guides/custom-packages/" class="ad-bento-card ad-reveal">
+				<a href={url('/guides/custom-packages/')} class="ad-bento-card ad-reveal">
 					<div class="ad-card-top">
 						<span class="ad-card-tag">03 // PKGBUILDS &amp; HEALTH</span>
 						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
@@ -288,7 +291,7 @@ const terminalTabs = [
 					</div>
 				</a>
 
-				<a href="/guides/external-repos/" class="ad-bento-card ad-reveal">
+				<a href={url('/guides/external-repos/')} class="ad-bento-card ad-reveal">
 					<div class="ad-card-top">
 						<span class="ad-card-tag">04 // EXTERNAL &amp; CLI</span>
 						<span class="ad-card-arrow" aria-hidden="true"><ArrowIcon size={16} /></span>
@@ -316,7 +319,7 @@ const terminalTabs = [
 						<span class="ad-eyebrow">WORKFLOW // 3 STEPS</span>
 						<h2 class="ad-workflow-title">From fresh OS to configured workstation.</h2>
 					</div>
-					<a href="/getting-started/quickstart/" class="ad-btn ad-btn-secondary">
+					<a href={url('/getting-started/quickstart/')} class="ad-btn ad-btn-secondary">
 						<span>Read the Quick Start</span>
 						<ArrowIcon size={16} />
 					</a>
@@ -380,22 +383,22 @@ const terminalTabs = [
 			<div class="ad-footer-cols">
 				<div class="ad-footer-col">
 					<h4>Documentation</h4>
-					<a href="/getting-started/introduction/">Introduction</a>
-					<a href="/getting-started/installation/">Installation</a>
-					<a href="/getting-started/quickstart/">Quick Start</a>
-					<a href="/concepts/states/">Package States</a>
+					<a href={url('/getting-started/introduction/')}>Introduction</a>
+					<a href={url('/getting-started/installation/')}>Installation</a>
+					<a href={url('/getting-started/quickstart/')}>Quick Start</a>
+					<a href={url('/concepts/states/')}>Package States</a>
 				</div>
 				<div class="ad-footer-col">
 					<h4>Reference</h4>
-					<a href="/reference/configuration/">config.yaml</a>
-					<a href="/reference/pkgbuild-spec/">PKGBUILD Spec</a>
-					<a href="/reference/cli/core/">CLI: Core &amp; Sync</a>
-					<a href="/reference/cli/pkg/">CLI: dots pkg</a>
+					<a href={url('/reference/configuration/')}>config.yaml</a>
+					<a href={url('/reference/pkgbuild-spec/')}>PKGBUILD Spec</a>
+					<a href={url('/reference/cli/core/')}>CLI: Core &amp; Sync</a>
+					<a href={url('/reference/cli/pkg/')}>CLI: dots pkg</a>
 				</div>
 				<div class="ad-footer-col">
 					<h4>Project</h4>
-					<a href="/guides/custom-commands/">Custom Commands</a>
-					<a href="/contributing/development/">Development &amp; Tests</a>
+					<a href={url('/guides/custom-commands/')}>Custom Commands</a>
+					<a href={url('/contributing/development/')}>Development &amp; Tests</a>
 					<a href="https://github.com/AlanJs26/dots" target="_blank" rel="noopener noreferrer">
 						GitHub Repository
 					</a>

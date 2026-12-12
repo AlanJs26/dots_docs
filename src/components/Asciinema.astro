@@ -22,6 +22,9 @@ const {
 	poster = 'npt:0:1',
 	title,
 } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const resolvedSrc = src.startsWith('/') && base && !src.startsWith(`${base}/`) ? `${base}${src}` : src;
 ---
 
 <div class="asciinema-wrapper not-content">
@@ -39,7 +42,7 @@ const {
 	}
 	<div
 		class="asciinema-mount"
-		data-src={src}
+		data-src={resolvedSrc}
 		data-cols={cols}
 		data-rows={rows}
 		data-autoplay={String(autoPlay)}
