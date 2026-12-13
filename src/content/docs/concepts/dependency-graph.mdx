@@ -1,6 +1,6 @@
 ---
 title: Dependency Graph
-description: Unified topological resolution across custom packages, health scripts, installed_dependencies, and inverse_depends.
+description: Unified topological resolution across custom packages, health scripts, side_effect_packages, and inverse_depends.
 ---
 
 import Mermaid from '../../../components/Mermaid.astro';
@@ -28,11 +28,11 @@ When installing custom packages or health scripts:
   caption="Example: external dependency -> health script -> custom package"
 />
 
-## `installed_dependencies` (Side-Effects)
+## `side_effect_packages` (Side-Effects)
 
-Some custom `PKGBUILD`s install extra packages from another manager as side-effects inside `install()` (for example, adding an apt repo or installing a `.deb`). Declare them in `installed_dependencies=(...)` so `dots status` and `dots pkg list -s dependencies` count them as dependencies instead of flagging them as `unmanaged`.
+Some custom `PKGBUILD`s install extra packages from another manager as side-effects inside `install()` (for example, adding an apt repo or installing a `.deb`). Declare them in `side_effect_packages=(...)` so `dots status` and `dots pkg list -s dependencies` count them as dependencies instead of flagging them as `unmanaged`.
 
-- Unlike `depends`, `installed_dependencies` are **not** installed beforehand.
+- Unlike `depends`, `side_effect_packages` are **not** installed beforehand.
 - If you later add one of those packages to `pkgs` in `config.yaml`, it immediately transitions to **`managed`**.
 
 ## `inverse_depends`

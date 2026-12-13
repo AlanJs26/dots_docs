@@ -1,0 +1,83 @@
+---
+title: System Tray & Notifications
+description: Monitor pending dotfiles, packages, and health scripts from the system tray with desktop notifications and quick actions.
+---
+
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+import DemoVideo from '../../../components/DemoVideo.astro';
+
+`dots-tray` is an optional, lightweight companion binary written in Rust for **Linux** and **Windows**. It sits in your system tray, checks `dots status --json` periodically, sends native desktop notifications when thresholds are exceeded, and lets you trigger `sync`, `review`, and `health` actions directly from the tray menu.
+
+<DemoVideo src="/videos/tray-sync-demo.mp4" title="dots-tray interactive sync" />
+
+## Enabling `dots-tray`
+
+`dots-tray` and its autostart setup script ship in the built-in `archdots` registry.
+
+<Steps>
+  1. Add both entries to `~/.config/archdots/config.yaml`:
+     ```yaml
+     pkgs:
+       custom:
+         - dots-tray
+     health:
+       - dots-tray-setup
+     ```
+  2. Run `dots sync` to download the prebuilt binary and configure autostart:
+     - **Linux:** installs `~/.local/bin/dots-tray` and enables a `systemd --user` service (`dots-tray.service`).
+     - **Windows:** installs `%LOCALAPPDATA%\archdots\bin\dots-tray.exe` and adds `ArchdotsTray` to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+  3. Inspect or control the daemon anytime from the CLI:
+     ```sh
+     dots tray status
+     dots tray start
+     dots tray stop
+     dots tray restart
+     ```
+</Steps>
+
+## Tray Menu & Status Refresh Behavior
+
+Clicking the tray icon opens the quick menu:
+
+- **Status summary:** shows `pending` and `unmanaged` counts for **Packages**, **Files**, and **Health**.
+- **Refresh status:** runs `dots status --json` immediately to update counts and the tray icon.
+- **Run Sync:** synchronizes dotfiles, external repos, packages, and health scripts using `dots sync`.
+- **Run Review:** opens your system terminal for the interactive TUI (`dots pkg review`).
+- **Configure Health:** configures pending managed health scripts with `dots sync health`.
+- **Open config:** opens `~/.config/archdots` in your configured editor.
+
+:::note[Periodic polling — not real-time]
+The tray does **not** watch files or package databases in real time. Instead, it polls `dots status --json` in the background on the interval configured by `tray.check_interval_minutes` (default: **30 minutes**). If you install packages or edit dotfiles manually outside the tray, the badge will update on the next scheduled cycle—or immediately when you click **Refresh status**.
+:::
+
+## View Modes: `ui` vs `terminal`
+
+- **`ui` (default):** opens a compact floating popup window with a live progress bar, colored **Staged dotfile changes** diff summary, interactive Yes/No and text prompts (including auto-detected `sudo` password inputs), and an expandable **Show logs** panel. When unmanaged packages need review at the end of `dots sync`, it offers an **Open Review in Terminal** button.
+- **`terminal`:** launches `dots sync` and `dots health _sync` directly inside your configured/auto-detected terminal emulator.
+
+## Configuration (`config.yaml`)
+
+All `tray:` keys are optional and fall back to these defaults:
+
+```yaml
+tray:
+  view_mode: ui                 # "ui" | "terminal"
+  check_interval_minutes: 30    # background status check frequency
+  terminal: null                # override terminal emulator (auto-detected if null)
+  editor: null                  # override config editor ($EDITOR / OS default if null)
+  notifications:
+    enabled: true
+    interval_hours: 6           # minimum cooldown between repeat notifications
+    thresholds:
+      packages:
+        pending: 1
+        unmanaged: 5
+      files:
+        pending: 1
+        unmanaged: 5
+      health:
+        pending: 1
+        unmanaged: 1
+```
+
+See the [CLI Reference: `dots tray`](../../reference/cli/tray/) for all subcommands.

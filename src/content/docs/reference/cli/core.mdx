@@ -33,17 +33,25 @@ dots init [--remote REMOTE] [--from-scratch]
 
 ## `dots status`
 
+```sh
+dots status [--json]
+```
+
 Displays counts for:
 - **Packages:** `managed`, `unmanaged`, `pending`, `dependencies`, `registry`, `ignored`.
 - **Files:** `managed` (via `chezmoi managed`) and `pending` (deduplicated union of filtered `chezmoi diff` and `git diff --cached`).
 - **Health:** `configured`, `pending` (among `managed`), and `registry` (unlisted scripts).
+
+| Flag | Type | Description |
+| --- | --- | --- |
+| `--json` | `bool` | Suppress Rich formatting and output counts as a single JSON object. |
 
 ---
 
 ## `dots sync`
 
 ```sh
-dots sync [type] [extra...] [--commit]
+dots sync [type] [extra...] [--commit] [--no-stat] [--json-stream]
 ```
 
 <SyncFlow />
@@ -53,5 +61,7 @@ dots sync [type] [extra...] [--commit]
 | `type` | ❌ | One of `files`, `external`, `pkgs`, `health`. Leave empty to run all. |
 | `extra` | ❌ | Extra arguments forwarded to `pkg _sync`, `health _sync`, or `external update`. |
 | `--commit` | ❌ | Skip re-adding files and run only git commit/push (`files` sync). |
+| `--no-stat` | ❌ | Skip showing `git diff --stat` before committing during `files` sync. |
+| `--json-stream` | ❌ | Emit `@@DOTS_EVENT@@` NDJSON progress events for UI consumers such as `dots-tray`. |
 
 Exit code is `0` when all selected steps succeed, or `1` if any step fails.

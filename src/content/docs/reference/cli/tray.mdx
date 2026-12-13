@@ -1,0 +1,32 @@
+---
+title: "CLI: dots tray"
+description: Manage the optional cross-platform system tray and notifications daemon.
+---
+
+`dots tray` manages the optional `dots-tray` daemon, which periodically checks `dots status --json`, sends desktop notifications when thresholds are exceeded, and provides quick menu actions (`sync`, `review`, `sync health`, and opening config).
+
+## Enabling `dots-tray`
+
+`dots-tray` is shipped as an optional built-in registry package and health setup script. Add both to `~/.config/archdots/config.yaml` and run `dots sync`:
+
+```yaml
+pkgs:
+  custom:
+    - dots-tray
+health:
+  - dots-tray-setup
+```
+
+- **`custom:dots-tray`** downloads the prebuilt `dots-tray` binary from GitHub releases (`~/.local/bin/dots-tray` on Linux, `%LOCALAPPDATA%\archdots\bin\dots-tray.exe` on Windows).
+- **`health:dots-tray-setup`** configures autostart (`systemd --user` service on Linux; `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` on Windows).
+
+Running `dots tray` before installation displays these setup instructions.
+
+## Subcommands
+
+| Command | Description |
+| --- | --- |
+| `dots tray` / `dots tray status` | Shows binary path, autostart state, running PID, and active `tray:` settings (or setup instructions if not installed). |
+| `dots tray start` | Starts the daemon (via `systemd --user` when configured, or detached background process). |
+| `dots tray stop` | Stops the running daemon. |
+| `dots tray restart` | Restarts the daemon. |

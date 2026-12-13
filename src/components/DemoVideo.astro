@@ -1,0 +1,48 @@
+---
+interface Props {
+	src: string;
+	title?: string;
+}
+
+const { src, title } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const resolvedSrc = src.startsWith('/') && base && !src.startsWith(`${base}/`) ? `${base}${src}` : src;
+---
+
+<div class="demo-video-wrapper not-content">
+	{
+		title && (
+			<div class="demo-video-title">
+				<span>{title}</span>
+			</div>
+		)
+	}
+	<video class="demo-video-player" controls autoplay loop muted playsinline>
+		<source src={resolvedSrc} type="video/mp4" />
+	</video>
+</div>
+
+<style>
+	.demo-video-wrapper {
+		margin: 1.5rem 0;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.5rem;
+		overflow: hidden;
+		background: #0d1117;
+	}
+	.demo-video-title {
+		padding: 0.5rem 0.9rem;
+		font-size: 0.82rem;
+		font-weight: 500;
+		color: var(--sl-color-gray-2);
+		border-bottom: 1px solid var(--sl-color-hairline);
+		background: rgba(255, 255, 255, 0.03);
+	}
+	.demo-video-player {
+		display: block;
+		width: 100%;
+		max-width: 680px;
+		margin: 0 auto;
+		height: auto;
+	}
+</style>

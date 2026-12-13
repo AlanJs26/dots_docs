@@ -17,7 +17,7 @@ Every package and health script tracked by `archdots` falls into a well-defined 
 | <Badge text="managed" variant="success" /> | ✅ | ✅ | Desired target state. Installed and declared in `pkgs`. |
 | <Badge text="pending" variant="caution" /> | ❌ | ✅ | Declared in `pkgs` but missing on this machine.<br/> Installed by `dots sync`. |
 | <Badge text="unmanaged" variant="note" /> | ✅ | ❌ | Installed on the system <br/>(excluding `deb`, `dependencies`, and `ignored`). |
-| <Badge text="dependencies" variant="tip" /> | ✅ | ❌ | Present only as a dependency<br/> (`depends`, `installed_dependencies`, or PM auto-installed). |
+| <Badge text="dependencies" variant="tip" /> | ✅ | ❌ | Present only as a dependency<br/> (`depends`, `side_effect_packages`, or PM auto-installed). |
 | <Badge text="registry" variant="default" /> | ❌<br/> (or&nbsp;unlisted) | ❌ | Available custom `PKGBUILD`s in `packages/` or `external/` not listed in `pkgs`. |
 | <Badge text="ignored" variant="danger" /> | Any | `ignored_pkgs` | Excluded by exact name, `glob:`, or `re:` in `ignored_pkgs`. |
 

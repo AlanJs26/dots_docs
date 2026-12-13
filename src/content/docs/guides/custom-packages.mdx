@@ -1,5 +1,5 @@
 ---
-title: Writing Custom Packages (PKGBUILD)
+title: Writing Custom Packages
 description: Create declarative, Lark-parsed PKGBUILD scripts with update(), check_updates(), _ helpers, and cross-platform support.
 ---
 
@@ -24,7 +24,7 @@ dots pkg new my-tool "Short description" --url https://example.com --managed
     url='https://example.com/my-tool'
     depends=('apt:curl')
     source=('https://github.com/org/my-tool/releases/download/v1.2.0/my-tool.tar.gz')
-    # installed_dependencies=('apt:ripgrep')
+    # side_effect_packages=('apt:ripgrep')
     # inverse_depends=('custom:my-editor')
     platform='linux'
 
@@ -107,11 +107,24 @@ _install_binary() {
 ### Lifecycle & Update Hooks
 
 - **`install()` vs. `update()`:** When you run `dots pkg install <pkg>` on a package that is already installed, `archdots` runs `update()` if defined; otherwise, it falls back to re-running `install()`. Dependencies that are already installed print `Already installed` and are skipped.
-- **`check_updates()`:** Executed via `dots pkg check_updates`. Exit `0` when updates are available, or `1` when the package is already up to date.
+- **`check_updates()`:** Executed via `dots pkg check_updates`. Exit `0` when updates are available, or `1` when the package is already up to date. For APT-backed packages (like external `.deb` repos), use the built-in `has_apt_updates <package>` helper:
+  ```bash
+  check_updates() {
+      has_apt_updates "code"
+  }
+  ```
 
 ### Sources & Built-in Variables
 
-Entries in `source=(...)`—including GitHub repo URLs (downloaded as zipballs), `.git` repositories, `.tar.gz`, `.zip`, and plain files—are downloaded and cached automatically.
+Entries in `source=(...)`—including **`aur://<pkg_name>/<regex>`** (resolves and fetches matching files from an AUR package's source list), GitHub repo URLs (downloaded as zipballs), `.git` repositories, `.tar.gz`/`.tar.xz`, `.zip`, and plain files—are downloaded and cached automatically.
+
+For example, fetching an AUR tarball and `.desktop` file directly:
+```bash
+source=(
+  'aur://antigravity/antigravity\.desktop'
+  'aur://antigravity/.+x86_64\.tar\.gz$'
+)
+```
 
 Inside your functions, you can reference:
 - **`${sourced[0]}`** (Bash) or **`$sourced["0"]`** (PowerShell) for each cached/extracted source path.

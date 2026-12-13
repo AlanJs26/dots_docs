@@ -72,4 +72,19 @@ At the end of `dots init`, `archdots` runs an automatic diagnostic summary:
      ```
 </Steps>
 
+## Optional: System Tray & Notifications
+
+If you want background status monitoring, desktop notifications, and a quick-action menu without keeping a terminal open, enable the optional `dots-tray` daemon in `~/.config/archdots/config.yaml`:
+
+```yaml
+pkgs:
+  custom:
+    - dots-tray
+
+health:
+  - dots-tray-setup
+```
+
+Run `dots sync` to install the prebuilt binary and configure autostart, then manage it with `dots tray` (`start`, `stop`, `restart`, `status`). See the full [System Tray & Notifications guide](../guides/system-tray/) for configuration thresholds, UI vs. terminal mode, and sync workflow details.
+
 External resources: [GitHub CLI (`gh`)](https://cli.github.com/) · [GitHub SSH Keys Docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)

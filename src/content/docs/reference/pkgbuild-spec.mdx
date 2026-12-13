@@ -14,9 +14,9 @@ description: Formal specification of fields, functions, source handlers, externa
 | `platform` | ❌ | `string` | Target platform name (defaults to `'linux'`). |
 | `source_on_check` | ❌ | `boolean` | When `true`, fetches `source` before running `check()` / `check_updates()`. |
 | `elevated` | ❌ | `boolean` | Prepends `sudo` (Linux) or `gsudo` (Windows) to `install`, `update`, and `uninstall` (never `check`). |
-| `installed_dependencies` | ❌ | `array` | Side-effect packages installed inside `install()`, counted as `dependencies` unless marked `managed`. |
+| `side_effect_packages` | ❌ | `array` | Side-effect packages installed inside `install()`, counted as `dependencies` unless marked `managed`. |
 | `inverse_depends` | ❌ | `array` | Targets that pull this package as a dependency when this package is `managed`. |
-| `<platform>_depends` | ❌ | `array` | Merged into `depends` when active platform supports `<platform>` (also `*_installed_dependencies`, `*_inverse_depends`). |
+| `<platform>_depends` | ❌ | `array` | Merged into `depends` when active platform supports `<platform>` (also `*_side_effect_packages`, `*_inverse_depends`). |
 | `_*` | ❌ | `any` | Custom variables (strings, arrays, booleans, numbers) injected into generated scripts. |
 
 ## `PKGBUILD` Functions
@@ -32,11 +32,18 @@ description: Formal specification of fields, functions, source handlers, externa
 
 ## `source` Handlers
 
-1. **GitHub Repo URL** (`https://github.com/<user>/<repo>`): Downloads zipball via GitHub API and extracts it.
-2. **Git URL** (`*.git`): Clones repository via `git clone`.
-3. **Tarball** (`*.tar.gz`): Downloads and extracts archive (single root folder is flattened into `${sourced[N]}`).
-4. **Zip** (`*.zip` / `*zipball`): Downloads and extracts archive.
-5. **Direct File** (fallback): Downloads file as-is into cache folder.
+1. **AUR Source (`aur://<pkg_name>/<regex>`):** Fetches the AUR package page, finds the first file link in `#pkgsrcslist` whose text matches `<regex>`, and passes the resolved URL to the matching handler below (extracting `.tar.gz`/`.tar.xz`/`.zip` archives or downloading plain files like `.desktop` directly).
+2. **GitHub Repo URL** (`https://github.com/<user>/<repo>`): Downloads zipball via GitHub API and extracts it.
+3. **Git URL** (`*.git`): Clones repository via `git clone`.
+4. **Tarball** (`*.tar.gz`, `*.tgz`, `*.tar.xz`, `*.tar.bz2`): Downloads and extracts archive (single root folder is flattened into `${sourced[N]}`).
+5. **Zip** (`*.zip` / `*zipball`): Downloads and extracts archive.
+6. **Direct File** (fallback): Downloads file as-is into cache folder.
+
+## Built-in Script Helpers
+
+Every generated `.sh` and `.ps1` script automatically exposes built-in helpers:
+
+- **`has_apt_updates <pkg_name>`**: Checks whether an APT update is available for `<pkg_name>`, returning exit status `0` in Bash (or `$true` in PowerShell) when an update exists and `1` (or `$false`) otherwise—ideal inside `check_updates()`.
 
 ## `external.yaml` Manifest
 

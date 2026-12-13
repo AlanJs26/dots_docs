@@ -1,5 +1,5 @@
 ---
-title: Configuration (config.yaml)
+title: Configuration
 description: Complete schema for ~/.config/archdots/config.yaml, imports, distributed saving, and environment variables.
 ---
 
@@ -46,6 +46,20 @@ health:
 external:
   - AlanJs26/dots_packages
   - ~/Documents/local_external
+
+# Optional system tray & notifications daemon (`dots-tray`)
+tray:
+  view_mode: ui                 # "ui" (progress window + logs) | "terminal"
+  check_interval_minutes: 30
+  terminal: null                # optional terminal emulator override
+  editor: null                  # optional editor override (falls back to $EDITOR / OS default)
+  notifications:
+    enabled: true
+    interval_hours: 6
+    thresholds:
+      packages: { pending: 1, unmanaged: 5 }
+      files: { pending: 1, unmanaged: 5 }
+      health: { pending: 1, unmanaged: 1 }
 ```
 
 ## Imports & Distributed Saving

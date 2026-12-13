@@ -59,17 +59,18 @@ export default defineConfig({
 					label: 'Guides',
 					items: [
 						{ label: 'Managing Dotfiles', slug: 'guides/dotfiles' },
-						{ label: 'Managing Packages & Review TUI', slug: 'guides/packages' },
-						{ label: 'Custom Packages (PKGBUILD)', slug: 'guides/custom-packages' },
+						{ label: 'Managing Packages', slug: 'guides/packages' },
+						{ label: 'Custom Packages', slug: 'guides/custom-packages' },
 						{ label: 'Health Scripts', slug: 'guides/health-scripts' },
 						{ label: 'External Repositories', slug: 'guides/external-repos' },
 						{ label: 'Custom CLI Commands', slug: 'guides/custom-commands' },
+						{ label: 'System Tray & Notifications', slug: 'guides/system-tray' },
 					],
 				},
 				{
 					label: 'Reference',
 					items: [
-						{ label: 'Configuration (config.yaml)', slug: 'reference/configuration' },
+						{ label: 'Configuration', slug: 'reference/configuration' },
 						{ label: 'PKGBUILD & external.yaml Spec', slug: 'reference/pkgbuild-spec' },
 						{ label: 'Custom Command Header', slug: 'reference/custom-command-header' },
 						{
@@ -81,6 +82,7 @@ export default defineConfig({
 								{ label: 'dots health', slug: 'reference/cli/health' },
 								{ label: 'dots external', slug: 'reference/cli/external' },
 								{ label: 'dots settings', slug: 'reference/cli/settings' },
+								{ label: 'dots tray', slug: 'reference/cli/tray' },
 							],
 						},
 					],
